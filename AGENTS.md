@@ -14,13 +14,22 @@ Eine endlose, interaktive Geschichtenwelt: Der Protagonist (Spieler) erlebt Gesc
 6. Wenige harte Prüfungen (Kanon, Sicherheit), sonst Haltung statt Regeln.
 
 ## Weltmodell (Bausteine)
-Wesen (inkl. Orte) · Beziehungen · Sicht · Antriebe · Vermögen · Ereignisse · Zeit und Kräfte · Fäden (Episode, Staffel, ewiger Bogen). Zuordnung der Anforderungen: `docs/beispielsitzung.md` (Kapitel „Das Weltmodell").
+Verbindlich ist das Schema `canon/schema/kanon.schema.json`; erklärt wird es in `docs/weltmodell.md`. Acht Bausteine:
+
+1. **Wesen** (`wesen`): alles, was existiert (Figuren, Tiere, Monster, Mächte, Orte, Gegenstände, Gruppen). Orte sind Wesen und zugleich der Raum für Ereignisse.
+2. **Beziehungen** (`beziehungen`): gerichtete Verbindungen mit Vertrauensachsen, Gedächtnis, Schicht, Schuld.
+3. **Sicht** (`sichten`): Wahrheit (Träger `kanon`), Glaube, Lüge, Gerücht, Ruf; jede Sicht hat einen Träger.
+4. **Antriebe** (`antriebe`): Ziele, Werte, Gefühle, Missionen, Pläne; sie wandeln sich mit Ursache.
+5. **Vermögen** (`vermoegen`): Fähigkeiten aller Träger mit Wirkung, Voraussetzung, Preis, Herkunft, Stufe.
+6. **Ereignisse** (`ereignisse`, `karten`): alles Geschehene mit Ursachen, Ort, Zeit, Wirkung; Karten sind Ereignisse, die der Erzähler zieht (auch Wegmarken).
+7. **Zeit und Kräfte** (`weltuhr`, `zeit_kraefte`): Weltuhr, Zeitgeschehen, Fraktionen, Pegel und Zug/Gegenzug der Mächte.
+8. **Fäden** (`faeden`): Episode, Staffel, ewiger Bogen mit Thema, Spannungskurve, Versprechen.
 
 ## Repo-Struktur (Vorschlag)
 ```
-docs/            Idee, Beispielsitzung (inkl. Weltmodell), Entscheidungen (ADR)
-canon/schema/    Schema des Kanons (JSON Schema oder TypeScript-Typen)
-canon/examples/  Beispielkanon (Kolmsfurt aus der Beispielsitzung)
+docs/            Idee, Beispielsitzung, Weltmodell, Entscheidungen (ADR)
+canon/schema/    Schema des Kanons (JSON Schema, verbindlich)
+canon/examples/  Beispielkanons (kolmsfurt.json aus der Beispielsitzung)
 engine/          Kanon-Logik: Ereignisse, Prüfungen, Weltuhr, Karten
 narrator/        Prompts und Schnittstelle zum Sprachmodell
 patterns/        Erzählmuster, Stile, Wesen-Vorlagen (Repertoire)
@@ -32,7 +41,7 @@ Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 - Sprache: Docs und Kommentare **Deutsch**, Code-Bezeichner Englisch.
 - Eine Änderung = ein Thema. Kleine Branches `feat/…`, `fix/…`, `docs/…`.
 - Pull Requests mit kurzer Beschreibung: Was, Warum, welche Anforderung (A-Nummer) betroffen.
-- Vor jedem PR laufen die Tests (`tests/`), insbesondere Invarianten.
+- Vor jedem PR: `pip install jsonschema` und `python3 -I tests/validate_examples.py` (prüft Beispielkanons gegen Schema und Invarianten).
 - Änderungen am Schema des Kanons brauchen einen ADR und eine Migration.
 
 ## Invarianten (nie verletzen)
@@ -53,10 +62,10 @@ Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 - **Später:** Staffelbogen, Mächte mit Zug/Gegenzug, Zeitgeschehen, Mehrspieler, Medien.
 
 ## Offene Fragen
-Siehe Abschnitt „Offene Punkte" im Kapitel „Das Weltmodell" in `docs/beispielsitzung.md`. Neue Fragen als Issue mit Label `frage`.
+Siehe Abschnitt „Offene Punkte" in `docs/weltmodell.md`. Neue Fragen als Issue mit Label `frage`.
 
 ## Für Agents
-- Lies zuerst diese Datei, dann `docs/beispielsitzung.md` (Kapitel „Das Weltmodell").
+- Lies zuerst diese Datei, dann `docs/weltmodell.md`.
 - Ändere keine Dateien außerhalb deines Auftrags; keine neuen Abhängigkeiten ohne Begründung im PR.
 - Erfinde keine Kanon-Fakten in Docs; beziehe dich auf die Beispielsitzung oder lege ein Issue an.
 - Bei Unsicherheit: Frage im Issue oder PR, nicht raten.
