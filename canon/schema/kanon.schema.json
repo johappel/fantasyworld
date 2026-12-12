@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/johappel/fantasyworld/canon/schema/kanon.schema.json",
-  "title": "Kanon (Weltmodell, Entwurf 0.2)",
+  "title": "Kanon (Weltmodell, Entwurf 0.3)",
   "description": "Acht Bausteine: wesen, beziehungen, sichten, antriebe, vermoegen, ereignisse, zeit_kraefte, faeden. Alles ist ein Wesen oder ein Ereignis; jede Aenderung ist ein Ereignis mit Ursache.",
   "type": "object",
   "required": ["wesen", "ereignisse", "weltuhr"],
@@ -118,7 +118,8 @@
         "sicherheit": { "enum": ["niedrig", "mittel", "hoch"] },
         "herkunft": { "enum": ["gesehen", "behauptung", "geruecht", "erinnert"] },
         "status": { "enum": ["ungeprueft", "geglaubt", "aufgeflogen", "bestaetigt"] },
-        "sichtbar_fuer_spieler": { "enum": ["nein", "teilweise", "ja"] }
+        "sichtbar_fuer_spieler": { "enum": ["nein", "teilweise", "ja"] },
+        "schicht": { "enum": ["oberflaeche", "geheimnis", "kern"], "description": "ab welcher offenen Schicht der Beziehung die Figur dies preisgibt (0.3)" }
       }
     },
     "antrieb": {
@@ -189,19 +190,68 @@
         "zeit": { "$ref": "#/$defs/zeitpunkt" },
         "beteiligte": { "$ref": "#/$defs/ids" },
         "betrifft": { "$ref": "#/$defs/ids", "description": "Wesen, Beziehungen, Sichten, Antriebe, Faeden, die per Weitergabe aktualisiert werden" },
-        "wirkung": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["ziel", "aenderung"],
-            "properties": {
-              "ziel": { "$ref": "#/$defs/id" },
-              "aenderung": { "type": "string" }
-            }
-          }
-        },
+        "wirkung": { "$ref": "#/$defs/wirkungen" },
+        "wahl": { "type": "string", "description": "gewaehlte Option (Haltung) der Wegmarke oder Szene (0.3)" },
         "unumkehrbar": { "type": "boolean" }
       }
+    },
+    "wirkungen": {
+      "type": "array",
+      "description": "Weitergabe an die Betroffenen. Frei (aenderung) oder maschinell anwendbar (op). 0.3",
+      "items": {
+        "type": "object",
+        "required": ["ziel"],
+        "anyOf": [ { "required": ["aenderung"] }, { "required": ["op"] } ],
+        "properties": {
+          "ziel": { "$ref": "#/$defs/id" },
+          "aenderung": { "type": "string" },
+          "op": { "enum": ["delta", "setze", "erinnerung", "sicht_neu", "history"], "description": "delta: Zahl addieren; setze: Feld setzen; erinnerung: anhaengen; sicht_neu: neue Sicht des Traegers `ziel`; history: nur vermerken" },
+          "feld": { "type": "string", "description": "Pfad mit Punkten, z. B. vertrauen.gesamt, zustand.gesundheit" },
+          "wert": {}
+        }
+      }
+    },
+    "bedingung": {
+      "type": "object",
+      "description": "Mittel und Gelegenheit: Feldwert eines Eintrags muss in Grenzen liegen oder gleich sein (0.3)",
+      "required": ["ziel", "feld"],
+      "properties": {
+        "ziel": { "$ref": "#/$defs/id" },
+        "feld": { "type": "string" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "gleich": {}
+      }
+    },
+    "option": {
+      "type": "object",
+      "description": "Haltung statt Text: der Spieler klickt eine Haltung (0.3)",
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string" },
+        "haltung": { "type": "string", "description": "Haltung des Spielers, die der Erzähler in der Figurenrede spiegelt" },
+        "reaktion": { "type": "string", "description": "Regieanweisung: wie die Welt auf die Haltung antwortet" },
+        "bedingung": { "type": "array", "items": { "$ref": "#/$defs/bedingung" } },
+        "sonst": {
+          "type": "object",
+          "description": "gilt, wenn die Bedingung nicht erfuellt ist (z. B. Noch nicht mit Begruendung)",
+          "properties": {
+            "reaktion": { "type": "string" },
+            "hinweis": { "type": "string" },
+            "wirkung": { "$ref": "#/$defs/wirkungen" },
+            "folgekarte": { "$ref": "#/$defs/id" }
+          }
+        },
+        "wirkung": { "$ref": "#/$defs/wirkungen" },
+        "folgekarte": { "$ref": "#/$defs/id" },
+        "zeitaufwand": { "$ref": "#/$defs/zeitaufwand" },
+        "standard": { "type": "boolean", "description": "wird gewaehlt, wenn dauer_bis_auto_sek ablaeuft (nie bei unumkehrbar)" }
+      }
+    },
+    "zeitaufwand": {
+      "type": "object",
+      "properties": { "tage": { "type": "integer", "minimum": 0 }, "tageszeiten": { "type": "integer", "minimum": 0 } }
     },
     "karte": {
       "type": "object",
@@ -215,11 +265,21 @@
         "unvermeidbar": { "type": "boolean" },
         "ort": { "$ref": "#/$defs/id" },
         "faden": { "$ref": "#/$defs/id" },
-        "optionen": { "type": "array", "items": { "type": "string" } },
+        "optionen": { "type": "array", "items": { "oneOf": [ { "type": "string" }, { "$ref": "#/$defs/option" } ] }, "description": "Texte (alt) oder Optionen mit Haltung und Wirkung (0.3)" },
         "dauer_bis_auto_sek": { "type": "integer", "description": "nur wenn nicht unumkehrbar" },
         "betrifft": { "$ref": "#/$defs/ids" },
         "pflicht": { "type": "array", "items": { "type": "string" } },
-        "status": { "enum": ["offen", "gezogen", "erzaehlt", "weitergegeben"] }
+        "status": { "enum": ["offen", "gezogen", "erzaehlt", "weitergegeben", "verfallen"] },
+        "titel": { "type": "string" },
+        "beschreibung": { "type": "string", "description": "Stoff der Szene fuer den Erzaehler (0.3)" },
+        "typ": { "enum": ["tat", "gespraech", "wegmarke", "bruch", "pakt", "zeitgeschehen", "zufall", "entwicklung"], "description": "Typ des Ereignisses, das die Karte erzeugt (0.3)" },
+        "beteiligte": { "$ref": "#/$defs/ids" },
+        "bedingung": { "type": "array", "items": { "$ref": "#/$defs/bedingung" }, "description": "Mittel und Gelegenheit: nur ziehbar, wenn erfuellt (0.3)" },
+        "wirkung": { "$ref": "#/$defs/wirkungen" },
+        "zeitaufwand": { "$ref": "#/$defs/zeitaufwand" },
+        "nur_als_folge": { "type": "boolean", "description": "wird nie gezogen, nur ueber folgekarte erreicht (0.3)" },
+        "gewicht": { "type": "number", "minimum": 0, "description": "Gewicht beim Ziehen, Standard 1 (0.3)" },
+        "unumkehrbar": { "type": "boolean" }
       }
     },
     "weltuhr": {
