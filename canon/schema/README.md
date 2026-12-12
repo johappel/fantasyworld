@@ -1,3 +1,5 @@
 # Kanon-Schema
 
-Erster Entwurf, der noch wachsen soll: `kanon.schema.json` beschreibt nur Wesen, Beziehung, Sicht und Ereignis. Weitere Bausteine (Antriebe, Vermögen, Zeit und Kräfte, Fäden) folgen per ADR.
+`kanon.schema.json` (Entwurf 0.2) ist die verbindliche, maschinenlesbare Fassung des Weltmodells mit allen acht Bausteinen. Erklärung: [`docs/weltmodell.md`](../../docs/weltmodell.md). Prüfung der Beispiele: `python3 -I tests/validate_examples.py`.
+
+Änderungen am Schema brauchen einen ADR in `docs/adr/` und, falls bestehende Kanons betroffen sind, eine Migration.

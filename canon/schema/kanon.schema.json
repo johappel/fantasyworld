@@ -1,69 +1,177 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Kanon (Entwurf)",
+  "$id": "https://github.com/johappel/fantasyworld/canon/schema/kanon.schema.json",
+  "title": "Kanon (Weltmodell, Entwurf 0.2)",
+  "description": "Acht Bausteine: wesen, beziehungen, sichten, antriebe, vermoegen, ereignisse, zeit_kraefte, faeden. Alles ist ein Wesen oder ein Ereignis; jede Aenderung ist ein Ereignis mit Ursache.",
   "type": "object",
+  "required": ["wesen", "ereignisse", "weltuhr"],
+  "additionalProperties": false,
   "properties": {
     "wesen": { "type": "array", "items": { "$ref": "#/$defs/wesen" } },
     "beziehungen": { "type": "array", "items": { "$ref": "#/$defs/beziehung" } },
     "sichten": { "type": "array", "items": { "$ref": "#/$defs/sicht" } },
-    "ereignisse": { "type": "array", "items": { "$ref": "#/$defs/ereignis" } }
+    "antriebe": { "type": "array", "items": { "$ref": "#/$defs/antrieb" } },
+    "vermoegen": { "type": "array", "items": { "$ref": "#/$defs/vermoegen" } },
+    "ereignisse": { "type": "array", "items": { "$ref": "#/$defs/ereignis" } },
+    "karten": { "type": "array", "items": { "$ref": "#/$defs/karte" } },
+    "weltuhr": { "$ref": "#/$defs/weltuhr" },
+    "zeit_kraefte": { "type": "array", "items": { "$ref": "#/$defs/kraft" } },
+    "faeden": { "type": "array", "items": { "$ref": "#/$defs/faden" } }
   },
   "$defs": {
-    "feld": {
-      "description": "Wert mit Status: offen oder festgelegt, mit Quelle",
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]+$" },
+    "ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "zeitpunkt": {
       "type": "object",
+      "required": ["jahr"],
+      "additionalProperties": false,
+      "properties": {
+        "jahr": { "type": "integer" },
+        "monat": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "tag": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "tageszeit": { "enum": ["morgen", "mittag", "abend", "nacht"] }
+      }
+    },
+    "feld": {
+      "description": "Wert mit Status offen oder festgelegt und Quelle (Spieler, Erzaehler, Figur, Seed)",
+      "type": "object",
+      "required": ["status"],
       "properties": {
         "status": { "enum": ["offen", "festgelegt"] },
         "wert": {},
         "quelle": { "type": "string" }
-      },
-      "required": ["status"]
+      }
     },
     "wesen": {
       "type": "object",
-      "required": ["id", "typ", "tiefe"],
+      "required": ["id", "typ", "name", "tiefe"],
       "properties": {
-        "id": { "type": "string" },
+        "id": { "$ref": "#/$defs/id" },
         "typ": { "enum": ["figur", "tier", "monster", "macht", "ort", "gegenstand", "gruppe"] },
+        "name": { "type": "string" },
         "tiefe": { "type": "integer", "minimum": 0, "maximum": 4 },
-        "eltern": { "type": "string", "description": "enthaltendes Wesen, z. B. Ort in Region" },
+        "status": { "type": "string", "description": "z. B. ortsgebunden, gefaehrte, gegner; wechselbar" },
+        "eltern": { "$ref": "#/$defs/id", "description": "enthaltendes Wesen (Ort in Region, Szene in Ort)" },
+        "ebene": { "enum": ["welt", "land", "region", "ort", "szene"] },
+        "detail": { "enum": ["nebel", "grob", "mittel", "hoch"] },
+        "heimat": {
+          "type": "object",
+          "properties": { "ort": { "$ref": "#/$defs/id" }, "staerke": { "type": "number", "minimum": 0, "maximum": 1 } }
+        },
+        "profil": {
+          "type": "object",
+          "properties": {
+            "herkunft": { "$ref": "#/$defs/feld" },
+            "praegende_erlebnisse": { "type": "array", "items": { "type": "string" } },
+            "wert": { "type": "string" },
+            "glaubt": { "type": "array", "items": { "type": "string" } },
+            "staerken": { "type": "array", "items": { "type": "string" } },
+            "schwaechen": { "type": "array", "items": { "type": "string" } },
+            "wunde": { "type": "string" },
+            "verhalten_unter_druck": { "type": "string" }
+          }
+        },
         "attribute": { "type": "object", "additionalProperties": { "$ref": "#/$defs/feld" } },
-        "history": { "type": "array", "items": { "type": "string", "description": "Ereignis-IDs" } }
+        "zustand": { "type": "object", "additionalProperties": true },
+        "medien": {
+          "type": "object",
+          "properties": { "referenzbild": { "type": "string" }, "stimme": { "type": "string" } }
+        },
+        "history": { "$ref": "#/$defs/ids", "description": "Ereignis-IDs, die dieses Wesen betreffen" }
       }
     },
     "beziehung": {
       "type": "object",
-      "required": ["id", "von", "zu"],
+      "required": ["id", "von", "zu", "art"],
       "properties": {
-        "id": { "type": "string" },
-        "von": { "type": "string" },
-        "zu": { "type": "string" },
-        "art": { "type": "string" },
-        "achsen": {
+        "id": { "$ref": "#/$defs/id" },
+        "von": { "$ref": "#/$defs/id" },
+        "zu": { "$ref": "#/$defs/id" },
+        "art": { "type": "string", "description": "z. B. freundschaft, schuld, pakt, schicksalsband, befindet_sich_in" },
+        "vertrauen": {
           "type": "object",
-          "description": "z. B. wahrhaftigkeit, verlaesslichkeit, schutz, loyalitaet, naehe",
-          "additionalProperties": { "type": "number" }
+          "description": "Achsen -5..+5; gesamt ist eine Zusammenfassung",
+          "properties": {
+            "gesamt": { "type": "number", "minimum": -5, "maximum": 5 },
+            "wahrhaftigkeit": { "type": "number", "minimum": -5, "maximum": 5 },
+            "verlaesslichkeit": { "type": "number", "minimum": -5, "maximum": 5 },
+            "schutz": { "type": "number", "minimum": -5, "maximum": 5 },
+            "loyalitaet": { "type": "number", "minimum": -5, "maximum": 5 },
+            "naehe": { "type": "number", "minimum": -5, "maximum": 5 }
+          }
         },
         "schicht_offen": { "enum": ["oberflaeche", "geheimnis", "kern"] },
-        "erinnerungen": { "type": "array", "items": { "type": "string" } }
+        "erinnerungen": { "type": "array", "items": { "type": "string" } },
+        "schuld": { "type": "string" },
+        "history": { "$ref": "#/$defs/ids" }
       }
     },
     "sicht": {
       "type": "object",
       "required": ["id", "traeger", "inhalt"],
       "properties": {
-        "id": { "type": "string" },
+        "id": { "$ref": "#/$defs/id" },
         "traeger": { "type": "string", "description": "Wesen-ID oder 'kanon' fuer die Wahrheit" },
+        "art": { "enum": ["wahrheit", "glaube", "luege", "geruecht", "geheimnis", "ruf"] },
         "inhalt": { "type": "string" },
+        "ueber": { "$ref": "#/$defs/id" },
         "sicherheit": { "enum": ["niedrig", "mittel", "hoch"] },
-        "herkunft": { "enum": ["gesehen", "behauptung", "geruecht", "erinnert"] }
+        "herkunft": { "enum": ["gesehen", "behauptung", "geruecht", "erinnert"] },
+        "status": { "enum": ["ungeprueft", "geglaubt", "aufgeflogen", "bestaetigt"] },
+        "sichtbar_fuer_spieler": { "enum": ["nein", "teilweise", "ja"] }
+      }
+    },
+    "antrieb": {
+      "type": "object",
+      "required": ["id", "traeger", "art"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "traeger": { "$ref": "#/$defs/id" },
+        "art": { "enum": ["ziel", "wert", "gefuehl", "mission", "plan"] },
+        "inhalt": { "type": "string" },
+        "staerke": { "type": "number", "minimum": 0, "maximum": 1 },
+        "ursache_eigen": { "type": "number", "minimum": 0, "maximum": 1 },
+        "verstaerkt_durch": { "$ref": "#/$defs/ids" },
+        "status": { "enum": ["verborgen", "bekannt", "ruhend", "erfuellt", "aufgegeben"] },
+        "wandlungen": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["art", "ursache"],
+            "properties": {
+              "art": { "enum": ["vertiefung", "verschiebung", "erfuellung", "bruch", "ersatz"] },
+              "ursache": { "$ref": "#/$defs/id" },
+              "alt": { "type": "string" },
+              "neu": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "vermoegen": {
+      "type": "object",
+      "required": ["id", "traeger", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "traeger": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "wirkung": { "type": "string" },
+        "voraussetzung": { "type": "array", "items": { "type": "string" } },
+        "preis": { "type": "string" },
+        "grenze": { "type": "string" },
+        "herkunft": { "enum": ["gelernt", "geerbt", "geschenkt", "verliehen", "wesen"] },
+        "stufe": { "type": "integer", "minimum": 0 },
+        "letzter_gebrauch": { "$ref": "#/$defs/zeitpunkt" },
+        "sichtbarkeit": { "enum": ["verborgen", "bekannt"] }
       }
     },
     "ereignis": {
       "type": "object",
       "required": ["id", "ursachen", "ort", "zeit"],
       "properties": {
-        "id": { "type": "string" },
+        "id": { "$ref": "#/$defs/id" },
+        "titel": { "type": "string" },
+        "typ": { "enum": ["tat", "gespraech", "wegmarke", "bruch", "pakt", "zeitgeschehen", "zufall", "entwicklung"] },
         "ursachen": {
           "type": "array",
           "minItems": 1,
@@ -71,16 +179,124 @@
             "type": "object",
             "required": ["ref", "art"],
             "properties": {
-              "ref": { "type": "string" },
+              "ref": { "$ref": "#/$defs/id" },
               "art": { "type": "string" },
               "anteil": { "type": "number", "minimum": 0, "maximum": 1 }
             }
           }
         },
-        "ort": { "type": "string" },
-        "zeit": { "type": "string" },
-        "beteiligte": { "type": "array", "items": { "type": "string" } },
-        "betrifft": { "type": "array", "items": { "type": "string" } }
+        "ort": { "$ref": "#/$defs/id" },
+        "zeit": { "$ref": "#/$defs/zeitpunkt" },
+        "beteiligte": { "$ref": "#/$defs/ids" },
+        "betrifft": { "$ref": "#/$defs/ids", "description": "Wesen, Beziehungen, Sichten, Antriebe, Faeden, die per Weitergabe aktualisiert werden" },
+        "wirkung": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ziel", "aenderung"],
+            "properties": {
+              "ziel": { "$ref": "#/$defs/id" },
+              "aenderung": { "type": "string" }
+            }
+          }
+        },
+        "unumkehrbar": { "type": "boolean" }
+      }
+    },
+    "karte": {
+      "type": "object",
+      "required": ["id", "art"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "art": { "enum": ["ereignis", "wegmarke", "zeitgeschehen", "vorschau"] },
+        "quelle": { "$ref": "#/$defs/ids" },
+        "gueltig_ab": { "$ref": "#/$defs/zeitpunkt" },
+        "gueltig_bis": { "$ref": "#/$defs/zeitpunkt" },
+        "unvermeidbar": { "type": "boolean" },
+        "ort": { "$ref": "#/$defs/id" },
+        "faden": { "$ref": "#/$defs/id" },
+        "optionen": { "type": "array", "items": { "type": "string" } },
+        "dauer_bis_auto_sek": { "type": "integer", "description": "nur wenn nicht unumkehrbar" },
+        "betrifft": { "$ref": "#/$defs/ids" },
+        "pflicht": { "type": "array", "items": { "type": "string" } },
+        "status": { "enum": ["offen", "gezogen", "erzaehlt", "weitergegeben"] }
+      }
+    },
+    "weltuhr": {
+      "type": "object",
+      "required": ["jetzt"],
+      "properties": {
+        "jetzt": { "$ref": "#/$defs/zeitpunkt" },
+        "jahreszeit": { "enum": ["fruehling", "sommer", "herbst", "winter"] },
+        "pause": {
+          "type": "object",
+          "properties": {
+            "modus": { "enum": ["spielzeit"] },
+            "max_simulation_tage": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "kraft": {
+      "type": "object",
+      "required": ["id", "art"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "art": { "enum": ["erlass", "natur", "wirtschaft", "drohung", "krieg", "bund", "fraktion", "pegel"] },
+        "traeger": { "$ref": "#/$defs/id" },
+        "ort": { "$ref": "#/$defs/id" },
+        "inhalt": { "type": "string" },
+        "laufzeit": { "type": "string" },
+        "wirkt_auf": { "$ref": "#/$defs/ids" },
+        "zug": { "$ref": "#/$defs/ids" },
+        "gegenzug": { "$ref": "#/$defs/ids" },
+        "pegel": { "type": "number", "minimum": 0, "maximum": 1 },
+        "status": { "enum": ["aktiv", "beendet", "archiv"] }
+      }
+    },
+    "faden": {
+      "type": "object",
+      "required": ["id", "ebene", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "ebene": { "enum": ["episode", "staffel", "ewig"] },
+        "name": { "type": "string" },
+        "muster": { "type": "array", "items": { "type": "string" } },
+        "thema": { "type": "string" },
+        "gegenspieler": { "$ref": "#/$defs/id" },
+        "schicksalsgefaehrte": { "$ref": "#/$defs/id" },
+        "uebergeordnet": { "$ref": "#/$defs/id" },
+        "akt": { "type": "string" },
+        "status": { "enum": ["geplant", "laeuft", "hoehepunkt", "beendet"] },
+        "aufloesung": { "type": "string" },
+        "spannung_kurve": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["t", "art", "ziel"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0, "maximum": 1 },
+              "art": { "type": "string" },
+              "ziel": { "type": "number", "minimum": 0, "maximum": 1 },
+              "inhalt": { "type": "string" }
+            }
+          }
+        },
+        "versprechen": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "status"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "inhalt": { "type": "string" },
+              "status": { "enum": ["offen", "eingeloest", "gebrochen"] }
+            }
+          }
+        },
+        "pegel": { "type": "number", "minimum": 0, "maximum": 1 },
+        "grenzen": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "wirkungen": { "$ref": "#/$defs/ids" }
       }
     }
   }

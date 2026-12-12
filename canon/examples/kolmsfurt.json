@@ -1,0 +1,65 @@
+{
+  "weltuhr": { "jetzt": { "jahr": 3, "monat": 2, "tag": 14, "tageszeit": "abend" }, "jahreszeit": "herbst", "pause": { "modus": "spielzeit", "max_simulation_tage": 30 } },
+  "wesen": [
+    { "id": "P1", "typ": "figur", "name": "Protagonist", "tiefe": 4, "status": "protagonist",
+      "profil": { "herkunft": { "status": "festgelegt", "wert": "Flussvolk von Vell", "quelle": "Spieler" }, "wunde": "Schwester Lenja zurueckgelassen" },
+      "attribute": { "kriegsdienst": { "status": "festgelegt", "wert": "nie", "quelle": "Spieler (Erinnern)" }, "beruf": { "status": "offen" } },
+      "medien": { "referenzbild": "img_p1_v1" } },
+    { "id": "Oda", "typ": "figur", "name": "Oda, die Faehrfrau", "tiefe": 2, "eltern": "Kolmsfurt" },
+    { "id": "Brand", "typ": "figur", "name": "Brand, Zollwaechter", "tiefe": 2 },
+    { "id": "Mira", "typ": "figur", "name": "Mira, Schankwirtin", "tiefe": 3, "eltern": "Schenke", "status": "ortsgebunden",
+      "heimat": { "ort": "Kolmsfurt", "staerke": 0.7 },
+      "profil": { "praegende_erlebnisse": ["Vater bringt sie bei Hochwasser ueber den Fluss", "Mann ertrinkt an der Faehre"], "wert": "Treue zu denen, die da waren", "staerken": ["Menschenkenntnis"], "schwaechen": ["Stolz"], "wunde": "Verlust", "verhalten_unter_druck": "zieht sich zurueck, handelt verdeckt" } },
+    { "id": "Torwen", "typ": "figur", "name": "Torwen, Druide", "tiefe": 3 },
+    { "id": "Asche", "typ": "tier", "name": "Asche, Hund", "tiefe": 3, "zustand": { "gesundheit": "lahmt" } },
+    { "id": "M1", "typ": "macht", "name": "Der Stille Herr", "tiefe": 3 },
+    { "id": "Schilfland", "typ": "ort", "name": "Schilfland", "tiefe": 1, "ebene": "region", "detail": "grob" },
+    { "id": "Kolmsfurt", "typ": "ort", "name": "Kolmsfurt", "tiefe": 1, "ebene": "ort", "eltern": "Schilfland", "detail": "mittel" },
+    { "id": "Schenke", "typ": "ort", "name": "Zum Nassen Hund", "tiefe": 1, "ebene": "szene", "eltern": "Kolmsfurt", "detail": "mittel" },
+    { "id": "Wrack", "typ": "ort", "name": "Wrack der Faehre", "tiefe": 1, "ebene": "ort", "eltern": "Kolmsfurt", "detail": "mittel" },
+    { "id": "Z1_zeichen", "typ": "gegenstand", "name": "Ritzzeichnung: Hand mit Boot", "tiefe": 1, "eltern": "Wrack" }
+  ],
+  "beziehungen": [
+    { "id": "r_P1_Oda", "von": "P1", "zu": "Oda", "art": "bekanntschaft", "vertrauen": { "gesamt": -1, "wahrhaftigkeit": -3 }, "schicht_offen": "oberflaeche", "erinnerungen": ["Er hat meinen Namen benutzt."] },
+    { "id": "r_P1_Brand", "von": "P1", "zu": "Brand", "art": "konflikt", "vertrauen": { "gesamt": -3 } },
+    { "id": "r_P1_Asche", "von": "P1", "zu": "Asche", "art": "gefaehrte", "vertrauen": { "gesamt": 3, "schutz": 3, "loyalitaet": 3 }, "schuld": "P1 schuldet Asche (offen)" },
+    { "id": "r_P1_Mira", "von": "P1", "zu": "Mira", "art": "freundschaft", "vertrauen": { "gesamt": 1, "wahrhaftigkeit": 2, "schutz": 0 }, "schicht_offen": "oberflaeche" },
+    { "id": "r_Mira_Schenke", "von": "Mira", "zu": "Schenke", "art": "befindet_sich_in" }
+  ],
+  "sichten": [
+    { "id": "s_krieg", "traeger": "kanon", "art": "wahrheit", "inhalt": "P1 hat nie gekaempft", "ueber": "P1", "herkunft": "erinnert", "status": "bestaetigt" },
+    { "id": "s_brand_soldat", "traeger": "Brand", "art": "glaube", "inhalt": "P1 war Soldat an der Harnek-Furt", "ueber": "P1", "sicherheit": "hoch", "herkunft": "gesehen", "sichtbar_fuer_spieler": "ja" },
+    { "id": "s_luege_pass", "traeger": "Brand", "art": "luege", "inhalt": "Oda hat P1 einen Passierschein gegeben", "ueber": "P1", "sicherheit": "mittel", "herkunft": "behauptung", "status": "aufgeflogen" },
+    { "id": "s_fluch", "traeger": "Oda", "art": "geruecht", "inhalt": "Die Faehre ist verflucht", "sicherheit": "niedrig", "herkunft": "geruecht" }
+  ],
+  "antriebe": [
+    { "id": "a_mira_mission", "traeger": "Mira", "art": "mission", "inhalt": "P1 zur Rechenschaft ziehen", "status": "verborgen",
+      "wandlungen": [ { "art": "bruch", "ursache": "e_bruch_mira", "alt": "Uebersetzer finden", "neu": "P1 zur Rechenschaft ziehen" } ] },
+    { "id": "a_brand_zorn", "traeger": "Brand", "art": "gefuehl", "inhalt": "Zorn auf das Flussvolk", "staerke": 0.7, "ursache_eigen": 0.3, "verstaerkt_durch": ["M3"] }
+  ],
+  "vermoegen": [
+    { "id": "v_schilf", "traeger": "P1", "name": "Schilfwege lesen", "wirkung": "findet sichere Wege im Schilf", "voraussetzung": ["Ort: Schilfland"], "preis": "Aufmerksamkeit", "grenze": "nicht bei Nebel", "herkunft": "gelernt", "stufe": 1, "sichtbarkeit": "bekannt" },
+    { "id": "v_erinnerung", "traeger": "M1", "name": "Erinnerungen sammeln", "wirkung": "nimmt eine Erinnerung gegen Gabe", "voraussetzung": ["Pakt", "Wasser"], "preis": "Gleichgewicht", "herkunft": "wesen", "sichtbarkeit": "verborgen" }
+  ],
+  "ereignisse": [
+    { "id": "e_wegmarke_schilf", "typ": "wegmarke", "titel": "P1 waehlt das Wrack", "ursachen": [ { "ref": "W1", "art": "wegmarke" } ], "ort": "Kolmsfurt", "zeit": { "jahr": 3, "monat": 2, "tag": 8 }, "beteiligte": ["P1"], "betrifft": ["P1", "B1"] },
+    { "id": "e_asche_lenkt_ab", "typ": "tat", "titel": "Asche lenkt die Zollknechte ab", "ursachen": [ { "ref": "r_P1_Asche", "art": "beziehung eingeloest", "anteil": 0.7 }, { "ref": "s_luege_pass", "art": "luege aufgeflogen", "anteil": 0.3 } ], "ort": "Kolmsfurt", "zeit": { "jahr": 3, "monat": 2, "tag": 10 }, "beteiligte": ["P1", "Asche", "Brand"], "betrifft": ["Asche", "r_P1_Asche", "r_P1_Brand"], "wirkung": [ { "ziel": "Asche", "aenderung": "gesundheit: lahmt" }, { "ziel": "r_P1_Asche", "aenderung": "vertrauen +2, Schuld offen" } ] },
+    { "id": "e_bruch_mira", "typ": "bruch", "titel": "P1 laesst Mira stehen", "ursachen": [ { "ref": "P1", "art": "entscheidung" } ], "ort": "Schenke", "zeit": { "jahr": 3, "monat": 2, "tag": 13 }, "beteiligte": ["P1", "Mira"], "betrifft": ["r_P1_Mira", "a_mira_mission"], "unumkehrbar": false }
+  ],
+  "karten": [
+    { "id": "K11", "art": "zeitgeschehen", "quelle": ["Z1"], "gueltig_ab": { "jahr": 3, "monat": 3, "tag": 1 }, "unvermeidbar": true, "betrifft": ["Kolmsfurt"], "status": "offen" },
+    { "id": "W1", "art": "wegmarke", "ort": "Kolmsfurt", "faden": "B1", "optionen": ["Zum Wrack rudern", "Zum Damm gehen", "Netzschuppen durchsuchen", "Odas Rufen folgen"], "dauer_bis_auto_sek": 30, "status": "weitergegeben" }
+  ],
+  "zeit_kraefte": [
+    { "id": "Z1", "art": "erlass", "traeger": "Zollherren", "ort": "Schilfland", "inhalt": "Neuer Zoll auf Fluesse", "laufzeit": "unbefristet", "wirkt_auf": ["Kolmsfurt"], "status": "aktiv" },
+    { "id": "Z2", "art": "natur", "ort": "Schilfland", "inhalt": "Duerre am Oberlauf, Wasserstand sinkt", "laufzeit": "3 Monate", "status": "aktiv" },
+    { "id": "M3", "art": "fraktion", "traeger": "Zollherren", "inhalt": "Zollglaube: jeder Weg gehoert jemandem", "pegel": 0.6, "status": "aktiv" }
+  ],
+  "faeden": [
+    { "id": "B0", "ebene": "ewig", "name": "Die Finsternis kehrt zurueck", "status": "laeuft", "pegel": 0.55, "grenzen": [0.2, 0.9], "wirkungen": ["e_asche_lenkt_ab"] },
+    { "id": "S1", "ebene": "staffel", "name": "Die Schuld des Flusses", "thema": "Kann man Schuld zurueckzahlen, ohne neue zu schaffen?", "gegenspieler": "Brand", "schicksalsgefaehrte": "Asche", "uebergeordnet": "B0", "akt": "2/24", "status": "laeuft" },
+    { "id": "B1", "ebene": "episode", "name": "Die Faehre von Kolmsfurt", "muster": ["Pruefung", "Uebertretung", "Rueckkehr"], "uebergeordnet": "S1", "akt": "2/3", "status": "laeuft", "aufloesung": "Die Faehre faehrt wieder oder der Damm faellt an die Zollherren",
+      "spannung_kurve": [ { "t": 0.1, "art": "raetsel", "ziel": 0.3, "inhalt": "Klopfen im Wrack" }, { "t": 0.5, "art": "wendung", "ziel": 0.7, "inhalt": "Z1 = Zeichen der Ertrunkenen" }, { "t": 0.95, "art": "gipfel", "ziel": 1.0, "inhalt": "Herausforderung H1" } ],
+      "versprechen": [ { "id": "V2", "inhalt": "Klopfen im Wrack", "status": "offen" } ] }
+  ]
+}
