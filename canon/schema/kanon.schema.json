@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kanon (Entwurf)",
+  "type": "object",
+  "properties": {
+    "wesen": { "type": "array", "items": { "$ref": "#/$defs/wesen" } },
+    "beziehungen": { "type": "array", "items": { "$ref": "#/$defs/beziehung" } },
+    "sichten": { "type": "array", "items": { "$ref": "#/$defs/sicht" } },
+    "ereignisse": { "type": "array", "items": { "$ref": "#/$defs/ereignis" } }
+  },
+  "$defs": {
+    "feld": {
+      "description": "Wert mit Status: offen oder festgelegt, mit Quelle",
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["offen", "festgelegt"] },
+        "wert": {},
+        "quelle": { "type": "string" }
+      },
+      "required": ["status"]
+    },
+    "wesen": {
+      "type": "object",
+      "required": ["id", "typ", "tiefe"],
+      "properties": {
+        "id": { "type": "string" },
+        "typ": { "enum": ["figur", "tier", "monster", "macht", "ort", "gegenstand", "gruppe"] },
+        "tiefe": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "eltern": { "type": "string", "description": "enthaltendes Wesen, z. B. Ort in Region" },
+        "attribute": { "type": "object", "additionalProperties": { "$ref": "#/$defs/feld" } },
+        "history": { "type": "array", "items": { "type": "string", "description": "Ereignis-IDs" } }
+      }
+    },
+    "beziehung": {
+      "type": "object",
+      "required": ["id", "von", "zu"],
+      "properties": {
+        "id": { "type": "string" },
+        "von": { "type": "string" },
+        "zu": { "type": "string" },
+        "art": { "type": "string" },
+        "achsen": {
+          "type": "object",
+          "description": "z. B. wahrhaftigkeit, verlaesslichkeit, schutz, loyalitaet, naehe",
+          "additionalProperties": { "type": "number" }
+        },
+        "schicht_offen": { "enum": ["oberflaeche", "geheimnis", "kern"] },
+        "erinnerungen": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sicht": {
+      "type": "object",
+      "required": ["id", "traeger", "inhalt"],
+      "properties": {
+        "id": { "type": "string" },
+        "traeger": { "type": "string", "description": "Wesen-ID oder 'kanon' fuer die Wahrheit" },
+        "inhalt": { "type": "string" },
+        "sicherheit": { "enum": ["niedrig", "mittel", "hoch"] },
+        "herkunft": { "enum": ["gesehen", "behauptung", "geruecht", "erinnert"] }
+      }
+    },
+    "ereignis": {
+      "type": "object",
+      "required": ["id", "ursachen", "ort", "zeit"],
+      "properties": {
+        "id": { "type": "string" },
+        "ursachen": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["ref", "art"],
+            "properties": {
+              "ref": { "type": "string" },
+              "art": { "type": "string" },
+              "anteil": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "ort": { "type": "string" },
+        "zeit": { "type": "string" },
+        "beteiligte": { "type": "array", "items": { "type": "string" } },
+        "betrifft": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
