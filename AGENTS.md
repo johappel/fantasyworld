@@ -25,23 +25,27 @@ Verbindlich ist das Schema `canon/schema/kanon.schema.json`; erklärt wird es in
 7. **Zeit und Kräfte** (`weltuhr`, `zeit_kraefte`): Weltuhr, Zeitgeschehen, Fraktionen, Pegel und Zug/Gegenzug der Mächte.
 8. **Fäden** (`faeden`): Episode, Staffel, ewiger Bogen mit Thema, Spannungskurve, Versprechen.
 
-## Repo-Struktur (Vorschlag)
+## Repo-Struktur
 ```
 docs/            Idee, Beispielsitzung, Weltmodell, Entscheidungen (ADR)
 canon/schema/    Schema des Kanons (JSON Schema, verbindlich)
-canon/examples/  Beispielkanons (kolmsfurt.json aus der Beispielsitzung)
-engine/          Kanon-Logik: Ereignisse, Prüfungen, Weltuhr, Karten
-narrator/        Prompts und Schnittstelle zum Sprachmodell
-patterns/        Erzählmuster, Stile, Wesen-Vorlagen (Repertoire)
-tests/           Invarianten, Replay-Tests, goldene Szenarien
+canon/examples/  Beispielkanons (kolmsfurt.json, abende_kolmsfurt.json = Testszenario)
+engine/          Kanon-Logik: Speicher, Weltuhr, Karten, Weitergabe, Plausibilität, Spielablauf (kein Netz)
+narrator/        Prompts (prompts/), Kanon-Auszug, Erzähler, Anbindung des Sprachmodells (Claude, Mock)
+server/          FastAPI: JSON-API und Auslieferung von web/
+web/             Oberfläche in HTML, CSS, JavaScript (kein Build-Schritt)
+patterns/        Erzählmuster, Stile, Wesen-Vorlagen (Repertoire, noch leer)
+tests/           pytest (Engine, Erzähler, goldenes Szenario, API) und Beispielprüfung
 ```
+Technik und Gründe: `docs/adr/0002-prototyp-architektur.md`. Start und Tests: `README.md`.
 Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 
 ## Arbeitsweise
 - Sprache: Docs und Kommentare **Deutsch**, Code-Bezeichner Englisch.
 - Eine Änderung = ein Thema. Kleine Branches `feat/…`, `fix/…`, `docs/…`.
 - Pull Requests mit kurzer Beschreibung: Was, Warum, welche Anforderung (A-Nummer) betroffen.
-- Vor jedem PR: `pip install jsonschema` und `python3 -I tests/validate_examples.py` (prüft Beispielkanons gegen Schema und Invarianten).
+- Vor jedem PR: `pip install -r requirements-dev.txt`, dann `python3 -m pytest -q tests` und `python3 -I tests/validate_examples.py` (Beispielkanons gegen Schema und Invarianten). Tests laufen ohne Netz und Schlüssel (Mock-Erzähler).
+- Keine Schlüssel im Repo: `ANTHROPIC_API_KEY` nur aus der Umgebung. Spielstände (`var/`) werden nicht eingecheckt.
 - Änderungen am Schema des Kanons brauchen einen ADR und eine Migration.
 
 ## Invarianten (nie verletzen)
@@ -54,7 +58,8 @@ Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 ## Umgang mit dem Sprachmodell
 - Das Modell bekommt pro Szene nur: nächste Karte, Pflichtpunkte, relevante Profile und Sicht der Beteiligten.
 - Ausgaben werden gegen den Kanon geprüft; Verstöße werden korrigiert oder verworfen.
-- Prompts liegen versioniert in `narrator/`; keine Prompts im Code verstreuen.
+- Prompts liegen versioniert in `narrator/prompts/` (`erzaehler_v1.md`); keine Prompts im Code verstreuen. Eine inhaltliche Änderung des Prompts bekommt eine neue Version.
+- Das Modell schlägt nur vor (Erinnerung, Glaube/Gerücht); Wahrheit, Geheimnisse und Unumkehrbares setzt nur der Kanon (`engine/plausibilitaet.py`). Geschlossene Schichten einer Beziehung erscheinen nicht im Auszug (`narrator/kontext.py`).
 
 ## Prioritäten (Prototyp)
 - **Muss:** Wesen, Beziehungen mit Gedächtnis, Sicht (Wahrheit/Glaube), Ereignisse mit Ursachen, Orte mit Detailgrad, eine Episode mit Wegmarken.

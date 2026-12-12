@@ -1,0 +1,903 @@
+{
+  "weltuhr": {
+    "jetzt": {
+      "jahr": 3,
+      "monat": 2,
+      "tag": 14,
+      "tageszeit": "abend"
+    },
+    "jahreszeit": "herbst",
+    "pause": {
+      "modus": "spielzeit",
+      "max_simulation_tage": 30
+    }
+  },
+  "wesen": [
+    {
+      "id": "P1",
+      "typ": "figur",
+      "name": "Protagonist",
+      "tiefe": 4,
+      "status": "protagonist",
+      "history": [
+        "e_asche_lenkt_ab"
+      ],
+      "profil": {
+        "herkunft": {
+          "status": "festgelegt",
+          "wert": "Flussvolk von Vell",
+          "quelle": "Spieler"
+        },
+        "wunde": "Schwester Lenja zurueckgelassen"
+      }
+    },
+    {
+      "id": "Asche",
+      "typ": "tier",
+      "name": "Asche, Hund",
+      "tiefe": 3,
+      "zustand": {
+        "gesundheit": "lahmt"
+      },
+      "history": [
+        "e_asche_lenkt_ab"
+      ]
+    },
+    {
+      "id": "Mira",
+      "typ": "figur",
+      "name": "Mira, Schankwirtin",
+      "tiefe": 3,
+      "eltern": "Schenke",
+      "status": "ortsgebunden",
+      "heimat": {
+        "ort": "Kolmsfurt",
+        "staerke": 0.7
+      },
+      "profil": {
+        "praegende_erlebnisse": [
+          "Vater bringt sie bei Hochwasser über den Fluss",
+          "Mann ertrinkt an der Fähre"
+        ],
+        "wert": "Treue zu denen, die da waren",
+        "staerken": [
+          "Menschenkenntnis"
+        ],
+        "schwaechen": [
+          "Stolz"
+        ],
+        "wunde": "Verlust",
+        "verhalten_unter_druck": "zieht sich zurück, handelt verdeckt"
+      },
+      "zustand": {
+        "laune": "aufmerksam",
+        "tagesablauf": "abends Tresen, nachts abräumen"
+      }
+    },
+    {
+      "id": "Torwen",
+      "typ": "figur",
+      "name": "Torwen, Druide",
+      "tiefe": 3,
+      "profil": {
+        "wert": "Gleichgewicht",
+        "verhalten_unter_druck": "widerspricht freundlich"
+      }
+    },
+    {
+      "id": "Hesch",
+      "typ": "gruppe",
+      "name": "Familie Hesch",
+      "tiefe": 1,
+      "zustand": {
+        "sorge": "Ernte"
+      }
+    },
+    {
+      "id": "Brand",
+      "typ": "figur",
+      "name": "Brand, Zollwächter",
+      "tiefe": 2
+    },
+    {
+      "id": "Schilfland",
+      "typ": "ort",
+      "name": "Schilfland",
+      "tiefe": 1,
+      "ebene": "region",
+      "detail": "grob"
+    },
+    {
+      "id": "Kolmsfurt",
+      "typ": "ort",
+      "name": "Kolmsfurt",
+      "tiefe": 1,
+      "ebene": "ort",
+      "eltern": "Schilfland",
+      "detail": "mittel"
+    },
+    {
+      "id": "Schenke",
+      "typ": "ort",
+      "name": "Zum Nassen Hund",
+      "tiefe": 1,
+      "ebene": "szene",
+      "eltern": "Kolmsfurt",
+      "detail": "mittel"
+    }
+  ],
+  "beziehungen": [
+    {
+      "id": "r_P1_Asche",
+      "von": "P1",
+      "zu": "Asche",
+      "art": "gefaehrte",
+      "vertrauen": {
+        "gesamt": 3,
+        "schutz": 3,
+        "loyalitaet": 3
+      },
+      "schuld": "P1 schuldet Asche (offen)",
+      "history": [
+        "e_asche_lenkt_ab"
+      ]
+    },
+    {
+      "id": "r_P1_Mira",
+      "von": "P1",
+      "zu": "Mira",
+      "art": "bekanntschaft",
+      "vertrauen": {
+        "gesamt": 0
+      },
+      "schicht_offen": "oberflaeche"
+    },
+    {
+      "id": "r_P1_Torwen",
+      "von": "P1",
+      "zu": "Torwen",
+      "art": "bekanntschaft",
+      "vertrauen": {
+        "gesamt": 0
+      },
+      "schicht_offen": "oberflaeche"
+    },
+    {
+      "id": "r_P1_Brand",
+      "von": "P1",
+      "zu": "Brand",
+      "art": "konflikt",
+      "vertrauen": {
+        "gesamt": -3
+      }
+    },
+    {
+      "id": "r_Mira_Schenke",
+      "von": "Mira",
+      "zu": "Schenke",
+      "art": "befindet_sich_in"
+    }
+  ],
+  "sichten": [
+    {
+      "id": "G2",
+      "traeger": "Mira",
+      "art": "geheimnis",
+      "inhalt": "Ihr Mann ertrank im Fluss",
+      "ueber": "Mira",
+      "schicht": "geheimnis",
+      "sichtbar_fuer_spieler": "nein"
+    }
+  ],
+  "antriebe": [
+    {
+      "id": "a_mira_ruhe",
+      "traeger": "Mira",
+      "art": "ziel",
+      "inhalt": "ein ruhiger Abend",
+      "status": "bekannt"
+    },
+    {
+      "id": "a_torwen_zuhoeren",
+      "traeger": "Torwen",
+      "art": "ziel",
+      "inhalt": "wissen, ob Menschen noch zuhören können",
+      "status": "bekannt"
+    },
+    {
+      "id": "a_brand_zorn",
+      "traeger": "Brand",
+      "art": "gefuehl",
+      "inhalt": "Zorn auf das Flussvolk",
+      "staerke": 0.7,
+      "verstaerkt_durch": [
+        "M3"
+      ]
+    }
+  ],
+  "vermoegen": [
+    {
+      "id": "v_schilf",
+      "traeger": "P1",
+      "name": "Schilfwege lesen",
+      "wirkung": "findet sichere Wege im Schilf",
+      "voraussetzung": [
+        "Ort: Schilfland"
+      ],
+      "preis": "Aufmerksamkeit",
+      "grenze": "nicht bei Nebel",
+      "herkunft": "gelernt",
+      "stufe": 1,
+      "sichtbarkeit": "bekannt"
+    }
+  ],
+  "ereignisse": [
+    {
+      "id": "e_asche_lenkt_ab",
+      "typ": "tat",
+      "titel": "Asche lenkt die Zollknechte ab",
+      "ursachen": [
+        {
+          "ref": "r_P1_Asche",
+          "art": "beziehung eingeloest"
+        }
+      ],
+      "ort": "Kolmsfurt",
+      "zeit": {
+        "jahr": 3,
+        "monat": 2,
+        "tag": 14,
+        "tageszeit": "mittag"
+      },
+      "beteiligte": [
+        "P1",
+        "Asche",
+        "Brand"
+      ],
+      "betrifft": [
+        "Asche",
+        "r_P1_Asche"
+      ],
+      "wirkung": [
+        {
+          "ziel": "Asche",
+          "aenderung": "gesundheit: lahmt"
+        },
+        {
+          "ziel": "r_P1_Asche",
+          "aenderung": "Schuld offen"
+        }
+      ]
+    }
+  ],
+  "zeit_kraefte": [
+    {
+      "id": "Z1",
+      "art": "erlass",
+      "traeger": "Brand",
+      "ort": "Schilfland",
+      "inhalt": "Neuer Zoll auf Flüsse",
+      "laufzeit": "unbefristet",
+      "wirkt_auf": [
+        "Kolmsfurt"
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "Z2",
+      "art": "natur",
+      "ort": "Schilfland",
+      "inhalt": "Dürre am Oberlauf, Wasserstand sinkt",
+      "laufzeit": "3 Monate",
+      "status": "aktiv"
+    },
+    {
+      "id": "M3",
+      "art": "fraktion",
+      "inhalt": "Zollglaube: jeder Weg gehört jemandem",
+      "pegel": 0.6,
+      "status": "aktiv"
+    }
+  ],
+  "faeden": [
+    {
+      "id": "B_abende",
+      "ebene": "episode",
+      "name": "Abende in Kolmsfurt",
+      "muster": [
+        "Ruhe",
+        "Annäherung"
+      ],
+      "status": "laeuft",
+      "aufloesung": "Offen: Mira bleibt, kommt mit oder zieht sich zurück, je nach Vertrauen und Anlass",
+      "spannung_kurve": [
+        {
+          "t": 0.65,
+          "art": "ruhe",
+          "ziel": 0.3,
+          "inhalt": "Abend in der Schenke"
+        }
+      ],
+      "versprechen": [
+        {
+          "id": "V_mira",
+          "inhalt": "Mira öffnet sich, wenn Vertrauen und Anlass zusammenkommen",
+          "status": "offen"
+        }
+      ]
+    }
+  ],
+  "karten": [
+    {
+      "id": "K_abend1",
+      "art": "ereignis",
+      "typ": "gespraech",
+      "titel": "Ein Abend im Nassen Hund",
+      "ort": "Schenke",
+      "beschreibung": "Nach der Flucht kommst du bei Dunkelheit in die Schenke „Zum Nassen Hund“ in Kolmsfurt. Hier gibt es keine Aufgabe und keine Spannungsfrage, nur Menschen, die selbst etwas tun: Mira spült Gläser und behält den Raum im Blick, Torwen sitzt am Fenster und schnitzt an einem Zweig, die Familie Hesch streitet leise über die Ernte.",
+      "pflicht": [
+        "Den Raum kurz beschreiben: Feuer, Geruch von Bier und nassem Fell",
+        "Asche legt sich unter den Tisch",
+        "Niemand erteilt dir einen Auftrag, es gibt keine Glocke"
+      ],
+      "optionen": [
+        {
+          "id": "o_torwen",
+          "label": "Zu Torwen ans Fenster",
+          "folgekarte": "K_torwen1"
+        },
+        {
+          "id": "o_mira",
+          "label": "Zu Mira an den Tresen",
+          "folgekarte": "K_mira1"
+        },
+        {
+          "id": "o_hesch",
+          "label": "Den Heschs zuhören",
+          "folgekarte": "K_hesch1"
+        },
+        {
+          "id": "o_hoeren",
+          "label": "Einfach sitzen und zuhören",
+          "folgekarte": "K_hoeren1"
+        }
+      ],
+      "gueltig_ab": {
+        "jahr": 3,
+        "monat": 2,
+        "tag": 14,
+        "tageszeit": "abend"
+      },
+      "gueltig_bis": {
+        "jahr": 3,
+        "monat": 2,
+        "tag": 14,
+        "tageszeit": "abend"
+      },
+      "beteiligte": [
+        "Mira",
+        "Torwen",
+        "Hesch",
+        "Asche"
+      ],
+      "faden": "B_abende"
+    },
+    {
+      "id": "K_torwen1",
+      "art": "ereignis",
+      "typ": "gespraech",
+      "titel": "Torwen fragt",
+      "ort": "Schenke",
+      "beschreibung": "Torwen sieht das Flussvolk in dir und stellt eine Frage, die keine Aufgabe ist: Was ist ein Fluss, der niemanden mehr ertränkt, ein Geschenk oder ein Schuldschein?",
+      "pflicht": [
+        "Torwen stellt die Frage als Frage, nicht als Prüfung"
+      ],
+      "optionen": [
+        {
+          "id": "o_geschenk",
+          "label": "Ein Geschenk",
+          "haltung": "Der Fluss ist ein Geschenk",
+          "reaktion": "Torwen nickt langsam und fragt, was man einem Geschenk schuldig bleibt.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Torwen",
+              "op": "delta",
+              "feld": "vertrauen.gesamt",
+              "wert": 1
+            },
+            {
+              "ziel": "r_P1_Torwen",
+              "op": "erinnerung",
+              "wert": "Ein Fluss ist ein Geschenk"
+            },
+            {
+              "ziel": "Torwen",
+              "op": "sicht_neu",
+              "wert": {
+                "art": "glaube",
+                "inhalt": "P1 hält den Fluss für ein Geschenk",
+                "ueber": "P1",
+                "sicherheit": "mittel",
+                "herkunft": "behauptung"
+              }
+            }
+          ],
+          "folgekarte": "K_mira1"
+        },
+        {
+          "id": "o_schuld",
+          "label": "Ein Schuldschein",
+          "haltung": "Der Fluss ist eine Schuld",
+          "reaktion": "Torwen widerspricht freundlich und bringt die Gegenposition des Waldes; das Gespräch geht in drei, vier Wechseln tiefer.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Torwen",
+              "op": "delta",
+              "feld": "vertrauen.gesamt",
+              "wert": 2
+            },
+            {
+              "ziel": "r_P1_Torwen",
+              "op": "erinnerung",
+              "wert": "Ein Fluss ist ein Schuldschein"
+            },
+            {
+              "ziel": "Torwen",
+              "op": "sicht_neu",
+              "wert": {
+                "art": "glaube",
+                "inhalt": "P1 sieht den Fluss als Schuld",
+                "ueber": "P1",
+                "sicherheit": "mittel",
+                "herkunft": "behauptung"
+              }
+            },
+            {
+              "ziel": "P1",
+              "op": "sicht_neu",
+              "wert": {
+                "art": "glaube",
+                "inhalt": "Der Fluss ist eine Schuld",
+                "ueber": "Schilfland",
+                "sicherheit": "mittel",
+                "herkunft": "behauptung"
+              }
+            }
+          ],
+          "folgekarte": "K_mira1"
+        },
+        {
+          "id": "o_glaeubiger",
+          "label": "Ein Fluss ist kein Gläubiger",
+          "haltung": "Der Fluss ist kein Gläubiger",
+          "reaktion": "Torwen hebt die Brauen und lässt die Frage eine Weile im Raum stehen.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Torwen",
+              "op": "delta",
+              "feld": "vertrauen.gesamt",
+              "wert": 1
+            },
+            {
+              "ziel": "r_P1_Torwen",
+              "op": "erinnerung",
+              "wert": "Ein Fluss ist kein Gläubiger"
+            }
+          ],
+          "folgekarte": "K_mira1"
+        }
+      ],
+      "nur_als_folge": true,
+      "beteiligte": [
+        "Torwen"
+      ]
+    },
+    {
+      "id": "K_hesch1",
+      "art": "ereignis",
+      "typ": "gespraech",
+      "titel": "Die Heschs",
+      "ort": "Schenke",
+      "beschreibung": "Am Nachbartisch essen die Heschs und streiten leise über die Ernte, bis die Kinder ins Bett müssen. Du hörst zu, und nichts verlangt eine Entscheidung.",
+      "pflicht": [
+        "Ein Gerücht oder eine Sorge fällt am Nachbartisch"
+      ],
+      "optionen": [
+        {
+          "id": "o_spaeter1",
+          "label": "Später zum Tresen gehen",
+          "folgekarte": "K_mira1"
+        }
+      ],
+      "nur_als_folge": true,
+      "beteiligte": [
+        "Hesch"
+      ],
+      "wirkung": [
+        {
+          "ziel": "P1",
+          "op": "sicht_neu",
+          "wert": {
+            "art": "geruecht",
+            "inhalt": "Die Heschs sorgen sich um die Ernte",
+            "ueber": "Hesch",
+            "sicherheit": "niedrig",
+            "herkunft": "gesehen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "K_hoeren1",
+      "art": "ereignis",
+      "typ": "gespraech",
+      "titel": "Zuhören",
+      "ort": "Schenke",
+      "beschreibung": "Du bleibst sitzen. Gespräche an den Nachbartischen laufen weiter, Gerüchte fallen, Mira räumt Gläser, und nichts verlangt eine Entscheidung. Der Raum wird für dich zum Hörstück.",
+      "pflicht": [
+        "Mehrere Gespräche gleichzeitig andeuten, keines ausführen"
+      ],
+      "optionen": [
+        {
+          "id": "o_spaeter2",
+          "label": "Später zum Tresen gehen",
+          "folgekarte": "K_mira1"
+        }
+      ],
+      "nur_als_folge": true,
+      "beteiligte": [
+        "Hesch",
+        "Mira"
+      ]
+    },
+    {
+      "id": "K_mira1",
+      "art": "ereignis",
+      "typ": "gespraech",
+      "titel": "Mira am Tresen",
+      "ort": "Schenke",
+      "beschreibung": "Später, wenn die Schenke leerer wird, steht Mira allein am Tresen. Sie ist neugierig auf Fremde, aber vorsichtig.",
+      "pflicht": [
+        "Mira fragt dich sinngemäß, ob sie fragen soll oder ob du erst trinkst"
+      ],
+      "optionen": [
+        {
+          "id": "o_trinken",
+          "label": "Erst trinken",
+          "haltung": "Du drängst nicht",
+          "reaktion": "Mira merkt, dass du nicht drängst.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Mira",
+              "op": "delta",
+              "feld": "vertrauen.gesamt",
+              "wert": 1
+            },
+            {
+              "ziel": "r_P1_Mira",
+              "op": "erinnerung",
+              "wert": "Trank erst, fragte nicht zurück"
+            }
+          ],
+          "folgekarte": "K_abschied1"
+        },
+        {
+          "id": "o_fragen",
+          "label": "Fragen lassen",
+          "haltung": "Du lässt dich fragen",
+          "reaktion": "Mira fragt vorsichtig und lässt dir Raum für die Antwort.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Mira",
+              "op": "erinnerung",
+              "wert": "Ließ sich von mir fragen"
+            }
+          ],
+          "folgekarte": "K_abschied1"
+        },
+        {
+          "id": "o_zurueck",
+          "label": "Zurückfragen",
+          "haltung": "Du fragst zurück",
+          "reaktion": "Mira weicht freundlich aus: In ihre Geschichte lässt sie niemanden, bevor er etwas von sich gegeben hat.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Mira",
+              "op": "erinnerung",
+              "wert": "Fragte zurück, bevor er etwas gab"
+            }
+          ],
+          "folgekarte": "K_abschied1"
+        }
+      ],
+      "nur_als_folge": true,
+      "beteiligte": [
+        "Mira"
+      ]
+    },
+    {
+      "id": "K_abschied1",
+      "art": "ereignis",
+      "typ": "gespraech",
+      "titel": "Abschied am Tresen",
+      "ort": "Schenke",
+      "beschreibung": "Die Nacht rückt näher, und Mira beginnt abzuräumen. Du stehst am Ende des Abends an der Tür.",
+      "pflicht": [
+        "Mira räumt ab: Die Welt beendet das Gespräch, nicht ein Auftrag"
+      ],
+      "optionen": [
+        {
+          "id": "o_komm",
+          "label": "Komm mit mir",
+          "haltung": "Du fragst spontan: Komm mit mir",
+          "bedingung": [
+            {
+              "ziel": "r_P1_Mira",
+              "feld": "vertrauen.gesamt",
+              "min": 4
+            }
+          ],
+          "reaktion": "Mira überlegt lange und sagt Ja, aber mit einer Bedingung.",
+          "wirkung": [
+            {
+              "ziel": "Mira",
+              "op": "setze",
+              "feld": "status",
+              "wert": "gefaehrtin"
+            },
+            {
+              "ziel": "Mira",
+              "op": "setze",
+              "feld": "zustand.bedingung",
+              "wert": "Rückkehr zur Schenke"
+            }
+          ],
+          "sonst": {
+            "reaktion": "Mira antwortet mit einem „Noch nicht“ und einer Begründung: Du kennst sie seit einem Abend, und sie kennt dich nicht mal von nass bis trocken. Komm wieder, wenn du weißt, wohin du gehst.",
+            "hinweis": "Noch nicht: Vertrauen und ein Grund, die Schenke zu verlassen, fehlen.",
+            "wirkung": [
+              {
+                "ziel": "r_P1_Mira",
+                "op": "erinnerung",
+                "wert": "Fragte am ersten Abend: Komm mit mir. Mira sagte: noch nicht."
+              }
+            ]
+          },
+          "zeitaufwand": {
+            "tageszeiten": 2
+          }
+        },
+        {
+          "id": "o_nacht",
+          "label": "Gute Nacht sagen",
+          "haltung": "Du sagst Gute Nacht",
+          "reaktion": "Mira nickt dir zu und räumt weiter ab.",
+          "wirkung": [
+            {
+              "ziel": "P1",
+              "op": "history",
+              "aenderung": "Einen Abend im Nassen Hund verbracht"
+            }
+          ],
+          "zeitaufwand": {
+            "tageszeiten": 2
+          }
+        }
+      ],
+      "nur_als_folge": true,
+      "beteiligte": [
+        "Mira"
+      ]
+    },
+    {
+      "id": "K11",
+      "art": "zeitgeschehen",
+      "typ": "zeitgeschehen",
+      "titel": "Die Frist der Zollherren läuft ab",
+      "quelle": [
+        "Z1"
+      ],
+      "ort": "Kolmsfurt",
+      "gueltig_ab": {
+        "jahr": 3,
+        "monat": 3,
+        "tag": 1
+      },
+      "unvermeidbar": true,
+      "beteiligte": [
+        "Brand"
+      ],
+      "betrifft": [
+        "Kolmsfurt"
+      ],
+      "beschreibung": "Die Frist, die die Zollherren dem Ort gesetzt haben, läuft ab. Brand und seine Zollknechte setzen den neuen Zoll auf dem Fluss durch.",
+      "pflicht": [
+        "Der Zoll wird sichtbar, ohne dass jemand gegen dich vorgeht"
+      ],
+      "wirkung": [
+        {
+          "ziel": "a_brand_zorn",
+          "op": "delta",
+          "feld": "staerke",
+          "wert": 0.1
+        },
+        {
+          "ziel": "Kolmsfurt",
+          "op": "setze",
+          "feld": "zustand.zoll",
+          "wert": "Frist abgelaufen"
+        }
+      ]
+    },
+    {
+      "id": "K_abend2",
+      "art": "ereignis",
+      "typ": "gespraech",
+      "titel": "Aschenblüten für Mira",
+      "ort": "Schenke",
+      "beschreibung": "Einige Tage nach dem ersten Abend betrittst du die Schenke wieder. Mira hat am Fluss einmal von Aschenblüten gesprochen.",
+      "pflicht": [
+        "Mira erinnert sich an dich",
+        "Asche folgt dir in die Schenke"
+      ],
+      "optionen": [
+        {
+          "id": "o_bluten",
+          "label": "Aschenblüten aus dem Schilf mitbringen",
+          "haltung": "Du hast zugehört",
+          "bedingung": [
+            {
+              "ziel": "v_schilf",
+              "feld": "stufe",
+              "min": 1
+            }
+          ],
+          "reaktion": "Mira erkennt die Blüten und begreift, dass du zugehört hast.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Mira",
+              "op": "delta",
+              "feld": "vertrauen.gesamt",
+              "wert": 1
+            },
+            {
+              "ziel": "r_P1_Mira",
+              "op": "erinnerung",
+              "wert": "Brachte Aschenblüten, weil ich am Fluss davon sprach"
+            }
+          ],
+          "zeitaufwand": {
+            "tageszeiten": 2
+          }
+        },
+        {
+          "id": "o_leer",
+          "label": "Mit leeren Händen kommen",
+          "haltung": "Du kommst, wie du bist",
+          "reaktion": "Mira nickt freundlich und schenkt dir ein.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Mira",
+              "op": "erinnerung",
+              "wert": "Kam wieder"
+            }
+          ],
+          "zeitaufwand": {
+            "tageszeiten": 2
+          }
+        }
+      ],
+      "gueltig_ab": {
+        "jahr": 3,
+        "monat": 3,
+        "tag": 3,
+        "tageszeit": "abend"
+      },
+      "gueltig_bis": {
+        "jahr": 3,
+        "monat": 3,
+        "tag": 3,
+        "tageszeit": "nacht"
+      },
+      "beteiligte": [
+        "Mira",
+        "Asche"
+      ],
+      "faden": "B_abende"
+    },
+    {
+      "id": "K_abend3",
+      "art": "wegmarke",
+      "typ": "wegmarke",
+      "titel": "Der Verband",
+      "ort": "Schenke",
+      "faden": "B_abende",
+      "gueltig_ab": {
+        "jahr": 3,
+        "monat": 3,
+        "tag": 12,
+        "tageszeit": "abend"
+      },
+      "gueltig_bis": {
+        "jahr": 3,
+        "monat": 3,
+        "tag": 12,
+        "tageszeit": "nacht"
+      },
+      "beteiligte": [
+        "Mira"
+      ],
+      "bedingung": [
+        {
+          "ziel": "r_P1_Mira",
+          "feld": "vertrauen.gesamt",
+          "min": 2
+        }
+      ],
+      "dauer_bis_auto_sek": 30,
+      "beschreibung": "Du kommst verletzt vom Damm in die Schenke zurück. Mira verbindet dich ohne viele Worte und wartet.",
+      "pflicht": [
+        "Mira verbindet dich",
+        "Sie fragt nicht, aber sie wartet"
+      ],
+      "optionen": [
+        {
+          "id": "o_faehre",
+          "label": "Von der Fähre erzählen",
+          "haltung": "Du öffnest dich",
+          "reaktion": "Du erzählst von der Fähre, und Mira hört auf zu verbinden und hört zu.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Mira",
+              "op": "delta",
+              "feld": "vertrauen.gesamt",
+              "wert": 1
+            },
+            {
+              "ziel": "r_P1_Mira",
+              "op": "setze",
+              "feld": "schicht_offen",
+              "wert": "geheimnis"
+            },
+            {
+              "ziel": "r_P1_Mira",
+              "op": "erinnerung",
+              "wert": "Erzählte ihr von der Fähre, als sie mich verband"
+            },
+            {
+              "ziel": "P1",
+              "op": "sicht_neu",
+              "wert": {
+                "art": "glaube",
+                "inhalt": "Miras Mann ertrank an der Fähre",
+                "ueber": "Mira",
+                "sicherheit": "mittel",
+                "herkunft": "behauptung"
+              }
+            }
+          ],
+          "zeitaufwand": {
+            "tageszeiten": 2
+          }
+        },
+        {
+          "id": "o_schweigen",
+          "label": "Schweigen",
+          "standard": true,
+          "haltung": "Du behältst es für dich",
+          "reaktion": "Mira verbindet zu Ende und lässt dich schweigen.",
+          "wirkung": [
+            {
+              "ziel": "r_P1_Mira",
+              "op": "erinnerung",
+              "wert": "Ließ sich verbinden und schwieg"
+            }
+          ],
+          "zeitaufwand": {
+            "tageszeiten": 2
+          }
+        }
+      ]
+    }
+  ]
+}

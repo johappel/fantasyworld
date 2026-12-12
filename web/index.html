@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Endlose Geschichtenwelt</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Endlose Geschichtenwelt <small>Prototyp</small></h1>
+    <div class="leiste">
+      <span id="weltuhr" title="Weltuhr">–</span>
+      <span id="erzaehler" class="badge" title="Sprachmodell des Erzählers">–</span>
+      <span id="kanon-status" class="badge" title="Kanon gegen Schema und Invarianten geprüft">Kanon: –</span>
+      <button id="neu" class="leise" type="button">Neu beginnen</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main aria-live="polite">
+      <div id="meldung" class="meldung" hidden></div>
+
+      <section id="rueckblick" class="karte-box rueckblick" hidden>
+        <h2>Was inzwischen geschah</h2>
+        <p></p>
+      </section>
+
+      <section id="ausgang" class="karte-box ausgang" hidden><p></p><p class="hinweis"></p></section>
+
+      <section id="szene" class="karte-box szene" hidden>
+        <h2 id="szene-titel"></h2>
+        <div id="szene-text"></div>
+        <p id="countdown" class="countdown" hidden></p>
+        <div id="optionen" class="optionen" role="group" aria-label="Haltung wählen"></div>
+        <p class="klein" id="szene-quelle"></p>
+      </section>
+
+      <section id="ruhe" class="karte-box" hidden>
+        <p id="ruhe-text">Die Szene ist zu Ende.</p>
+        <div class="aktionen">
+          <button id="ziehen" type="button" class="haupt">Nächste Karte ziehen</button>
+          <button id="pause-oeffnen" type="button" class="leise">Pause: Zeit vergeht …</button>
+        </div>
+      </section>
+
+      <section id="pause" class="karte-box" hidden>
+        <h2>Pause</h2>
+        <p>Die Uhr läuft in Spielzeit. Bei der Rückkehr werden die vergangenen Tage tageweise simuliert; Karten, die dich betreffen, werden nicht übersprungen.</p>
+        <label>Vergangene Tage
+          <input id="tage" type="number" min="0" max="365" value="7">
+        </label>
+        <span class="klein" id="tage-max"></span>
+        <div class="aktionen">
+          <button id="rueckkehr" type="button" class="haupt">Zurückkehren</button>
+          <button id="pause-zu" type="button" class="leise">Abbrechen</button>
+        </div>
+      </section>
+    </main>
+
+    <aside>
+      <section class="karte-box">
+        <h2>Beziehungen von P1</h2>
+        <ul id="beziehungen" class="liste"></ul>
+      </section>
+      <section class="karte-box">
+        <h2>Chronik</h2>
+        <ol id="chronik" class="liste chronik"></ol>
+      </section>
+      <section class="karte-box" id="pruefung" hidden>
+        <h2>Vom Kanon verworfen</h2>
+        <ul id="verworfen" class="liste"></ul>
+      </section>
+    </aside>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
