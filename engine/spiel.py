@@ -9,6 +9,7 @@ import json
 import random
 from pathlib import Path
 
+from . import story
 from . import karten as kartenlogik
 from .kanon import Kanon, KanonFehler
 from .plausibilitaet import anwesende_ids, bedingungen_erfuellt
@@ -26,6 +27,7 @@ class Spiel:
     def __init__(self, kanon: Kanon, erzaehler, seed: int = 1, pfad: str | Path | None = None):
         self.kanon = kanon
         self.erzaehler = erzaehler
+        self.continuous = getattr(erzaehler, "continuous", False)
         self.seed = seed
         self.rng = random.Random(seed)
         self.pfad = Path(pfad) if pfad else None
@@ -77,6 +79,8 @@ class Spiel:
     def _optionen(self, karte: dict) -> list[dict]:
         """Optionen der Karte; was die Bedingung nicht erfüllt und kein `sonst` hat, entfällt (fehlt etwas, fehlt die Option)."""
         roh = [{"id": f"o{i}", "label": o} if isinstance(o, str) else o for i, o in enumerate(karte.get("optionen", []))]
+        if self.continuous:
+            roh = story.options(self.kanon, karte, roh)
         aus = []
         for o in roh:
             if bedingungen_erfuellt(self.kanon, o.get("bedingung")) or o.get("sonst"):
@@ -108,10 +112,18 @@ class Spiel:
         ereignis["wirkung"] = [dict(w, aenderung=p) for w, p in zip(wirkungen, protokoll)]
         return ereignis
 
-    def _zeigen(self, karte: dict) -> dict:
+    def _zeigen(self, karte: dict, transition=None) -> dict:
         """Erzählt die Szene zur Karte und macht sie zur aktuellen."""
         karte["status"] = "gezogen"
-        e = self.erzaehler.szene(self.kanon, karte)
+        if self.continuous:
+            book = self.sitzung.setdefault("book", story.start_book())
+            fresh = story.begin(book, self.kanon, karte, transition)
+            view = story.encounter(self.kanon, karte)
+            plan = story.direction(self.kanon, view, book, fresh, transition)
+            e = self.erzaehler.continue_story(self.kanon, view, plan, book)
+            story.append(book, "prose", e.text, source=e.quelle)
+        else:
+            e = self.erzaehler.szene(self.kanon, karte)
         karte["status"] = "erzaehlt"
         optionen = self._optionen(karte)
         self.sitzung["phase"] = "szene"
@@ -119,7 +131,7 @@ class Spiel:
             "karte": karte["id"], "titel": karte.get("titel", karte["id"]), "art": karte["art"],
             "text": e.text, "quelle": e.quelle, "verworfen": e.verworfen, "vorschlaege": e.vorschlaege,
             "optionen": [{"id": o["id"], "label": o["label"], "haltung": o.get("haltung")} for o in optionen],
-            "dauer_bis_auto_sek": None if karte.get("unumkehrbar") else karte.get("dauer_bis_auto_sek"),
+            "dauer_bis_auto_sek": None if self.continuous or karte.get("unumkehrbar") else karte.get("dauer_bis_auto_sek"),
             "unumkehrbar": bool(karte.get("unumkehrbar")),
         }
         return self.sitzung["szene"]
@@ -170,8 +182,23 @@ class Spiel:
             hinweis, reaktion = zweig.get("hinweis", ""), zweig.get("reaktion") or option.get("reaktion", "")
             folge = zweig.get("folgekarte") or (option.get("folgekarte") if erfuellt else None)
             anwesend = anwesende_ids(self.kanon, karte)
-            ausgang = (self.erzaehler.ausgang(self.kanon, karte, option, hinweis, reaktion)
-                       if echt and (reaktion or hinweis or option.get("haltung")) else None)
+            transition = None
+            if self.continuous:
+                book = self.sitzung["book"]
+                wirkungen += szene["vorschlaege"]
+                transition = dict(choice=option["label"], attitude=option.get("haltung"),
+                                  reaction=reaktion, hint=hinweis, previous=karte["id"],
+                                  participants=karte.get("beteiligte", []), option=option_id)
+                if echt:
+                    story.append(book, "choice", option["label"])
+                ausgang = None
+                if echt and not folge:
+                    plan = story.direction(self.kanon, karte, book, False, transition)
+                    ausgang = self.erzaehler.continue_story(self.kanon, karte, plan, book, end=True)
+                    story.append(book, "prose", ausgang.text, source=ausgang.quelle)
+            else:
+                ausgang = (self.erzaehler.ausgang(self.kanon, karte, option, hinweis, reaktion)
+                           if echt and (reaktion or hinweis or option.get("haltung")) else None)
             if ausgang:
                 wirkungen += ausgang.vorschlaege
             ereignis = self._neues_ereignis(karte, anwesend, wirkungen, self.kanon.uhr.jetzt(),
@@ -185,7 +212,7 @@ class Spiel:
                                        "quelle": ausgang.quelle if ausgang else None}
             self.sitzung["szene"], self.sitzung["phase"] = None, "ruhe"
             if folge:
-                self._zeigen(self.kanon.get(folge))
+                self._zeigen(self.kanon.get(folge), transition)
             return ereignis["id"]
 
         eid = self._atomar(tu)
@@ -241,6 +268,9 @@ class Spiel:
                                           "text": r.text if r else "Es blieb ruhig.",
                                           "verworfen": r.verworfen if r else []}
             self.sitzung["ausgang"] = None
+            if self.continuous:
+                story.append(self.sitzung.setdefault("book", story.start_book()), "recap",
+                             f"{sim} Tage später · " + self.sitzung["rueckblick"]["text"])
             return self.sitzung["rueckblick"]
 
         r = self._atomar(tu)
@@ -265,6 +295,7 @@ class Spiel:
                         "max_simulation_tage": k.uhr.max_simulation_tage},
             "phase": self.sitzung["phase"], "szene": sz, "ausgang": self.sitzung["ausgang"],
             "rueckblick": self.sitzung["rueckblick"], "beziehungen": beziehungen,
+            **({"book": self.sitzung.get("book", story.start_book())} if self.continuous else {}),
             "chronik": k.chronik(), "kanon_ok": not k.pruefen(),
             "offene_karten": sum(1 for c in k.daten.get("karten", []) if c.get("status", "offen") == "offen"),
         }

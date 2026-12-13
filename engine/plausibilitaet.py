@@ -113,7 +113,7 @@ def pruefe_vorschlaege(kanon: Kanon, vorschlaege: list, anwesend: set[str]) -> t
 
 
 def _grund_gegen(kanon: Kanon, v, anwesend: set[str]) -> str | None:
-    if not isinstance(v, dict) or "ziel" not in v or "op" not in v:
+    if not isinstance(v, dict) or not all(isinstance(v.get(k), str) for k in ("ziel", "op")):
         return "Vorschlag unvollständig"
     if v["op"] not in ERLAUBTE_VORSCHLAGS_OPS:
         return f"Der Erzähler darf nur {sorted(ERLAUBTE_VORSCHLAGS_OPS)} vorschlagen, nicht {v['op']!r}"

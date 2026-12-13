@@ -42,6 +42,8 @@ def lese_json(roh: str) -> dict:
 
 
 class Erzaehler:
+    system = SYSTEM
+
     def __init__(self, modell: Sprachmodell, versuche: int = 2):
         self.modell = modell
         self.versuche = versuche
@@ -75,14 +77,19 @@ class Erzaehler:
         return self._erzaehle(kanon, pseudo, nutzer, daten, pflicht_pruefen=False)
 
     # --- Kern ------------------------------------------------------------------------
-    def _erzaehle(self, kanon: Kanon, karte: dict, nutzer: str, daten: dict, pflicht_pruefen: bool) -> Erzaehlung:
+    def _erzaehle(self, kanon: Kanon, karte: dict, nutzer: str, daten: dict, pflicht_pruefen: bool, book=None) -> Erzaehlung:
         anwesend = anwesende_ids(kanon, karte)
         verworfen: list[dict] = []
         rueckmeldung = ""
         for versuch in range(self.versuche):
             try:
-                roh = self.modell.antworte(SYSTEM, nutzer + rueckmeldung, daten)
+                roh = self.modell.antworte(self.system, nutzer + rueckmeldung, daten)
                 antwort = lese_json(roh)
+                if not isinstance(antwort.get("vorschlaege", []), list):
+                    raise ValueError("Vorschläge müssen eine Liste sein")
+                numbers = antwort.get("pflicht_erfuellt", [])
+                if not isinstance(numbers, list) or not all(type(i) is int for i in numbers):
+                    raise ValueError("Ungültige Pflichtnummer")
             except ModellFehler as e:
                 verworfen.append({"text": "", "grund": f"Sprachmodell nicht verfügbar ({e})"})
                 break
@@ -90,7 +97,7 @@ class Erzaehler:
                 verworfen.append({"text": "", "grund": f"Antwort nicht lesbar: {e}"})
                 rueckmeldung = "\n\nKORREKTUR: Antworte ausschließlich mit dem geforderten JSON-Objekt."
                 continue
-            befunde: list[Befund] = pruefe_text(kanon, antwort["erzaehlung"], anwesend)
+            befunde: list[Befund] = pruefe_text(kanon, antwort["erzaehlung"], anwesend | set(daten.get("previous_cast", [])))
             if pflicht_pruefen:
                 erfuellt = antwort.get("pflicht_erfuellt")
                 befunde += pruefe_pflicht(karte, erfuellt if isinstance(erfuellt, list) else [])
@@ -100,7 +107,30 @@ class Erzaehler:
                                 + "; ".join(b.text for b in befunde) + ". Erzähle neu und halte dich an den Auszug.")
                 continue
             ok, nein = pruefe_vorschlaege(kanon, antwort.get("vorschlaege", [])[:3], anwesend)
+            if book is not None:
+                for key in ("motifs", "open"):
+                    values = antwort.get(key)
+                    if isinstance(values, list):
+                        book[key] = [s[:160] for s in values[:4] if isinstance(s, str)]
             return Erzaehlung(antwort["erzaehlung"].strip(), ok, verworfen + nein, "modell")
         # Verworfen: der Kanon erzählt selbst, knapp und ohne Erfindung.
         text = lese_json(self._fallback.antworte("", "", daten))["erzaehlung"]
         return Erzaehlung(text, [], verworfen, "kanon-fallback")
+
+
+class StoryNarrator(Erzaehler):
+    continuous = True
+    system = (Path(__file__).parent / "prompts/erzaehler_v2.md").read_text(encoding="utf-8")
+
+    def continue_story(self, world, card, plan, book, end=False):
+        view = dict(card)
+        transition = plan["transition"] or {}
+        if end:
+            view.update(pflicht=[], beschreibung="")
+        task = "Abschluss" if end else "Fortlaufende Erzählung"
+        context = json.dumps(plan, ensure_ascii=False)
+        request = f"{task}\n{auszug(world, view)}\nERZÄHLKONTEXT\n{context}"
+        data = dict(modus="story", card=card["id"], end=end, transition=transition,
+                    previous_cast=transition.get("participants", []),
+                    beschreibung=view.get("beschreibung", ""), pflicht=view.get("pflicht", []))
+        return self._erzaehle(world, view, request, data, not end, book)

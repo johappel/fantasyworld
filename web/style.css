@@ -47,3 +47,11 @@ input[type=number] { font: inherit; width: 5rem; margin-left: .5rem; padding: .3
 .vertrauen.pos { color: var(--gut); } .vertrauen.neg { color: var(--schlecht); }
 .dabei { color: var(--akzent); font-size: .75rem; margin-left: .3rem; }
 .erinnerung { color: var(--leise); font-size: .8rem; display: block; font-style: italic; }
+
+.book-tools { display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
+.book-tools strong, #pages .choice { color:var(--akzent); }
+#pages { position:relative; max-height:52vh; overflow:auto; padding-inline:.4rem 1rem; overflow-wrap:anywhere; }
+#pages h2, #pages .recap { text-align:center; font-size:.94rem; margin:1.6rem auto; }
+#pages .prose { white-space:pre-line; font:1.16rem/1.72 Georgia,serif; max-width:62ch; margin:1em auto; }
+#pages .choice { font-style:italic; text-align:right; border-right:2px solid; padding-right:1em; }
+#pages small { color:var(--akzent); }

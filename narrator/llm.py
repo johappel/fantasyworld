@@ -60,6 +60,9 @@ class MockModell:
 
     def antworte(self, system: str, nutzer: str, daten: dict) -> str:
         modus = daten.get("modus", "szene")
+        if modus == "story":
+            from .offline import tell
+            return json.dumps(tell(daten), ensure_ascii=False)
         if modus == "szene":
             pflicht = daten.get("pflicht", [])
             teile = [daten.get("beschreibung", "")] + [p.rstrip(".") + "." for p in pflicht]

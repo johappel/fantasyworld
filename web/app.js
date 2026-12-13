@@ -73,8 +73,27 @@ function zeige(z) {
   $("pause").hidden = z.phase !== "pause";
   $("tage-max").textContent = ` (höchstens ${z.weltuhr.max_simulation_tage} werden simuliert)`;
 
+  if (z.book) {
+    rb.hidden = ag.hidden = $("szene-text").hidden = $("szene-titel").hidden = true;
+    $("ziehen").textContent = z.book.entries.length ? "Weitererzählen" : "Den Nassen Hund betreten";
+    $("ruhe-text").textContent = z.book.entries.length ? "Wie geht es weiter?" : "Ein Abend in Kolmsfurt";
+    const pages = $("pages");
+    const entries = z.book.entries;
+    $("book").hidden = !entries.length;
+    if (pages.childElementCount > entries.length) pages.replaceChildren();
+    for (const entry of entries.slice(pages.childElementCount)) {
+      const row = el(entry.kind === "heading" ? "h2" : "p", entry.text, entry.kind);
+      if (entry.source === "kanon-fallback") row.append(el("small", " · Ersatztext"));
+      pages.append(row);
+      if (entry.kind === "prose" || entry.kind === "recap") pages.scrollTop = row.offsetTop;
+    }
+  }
   zeigeSeitenleiste(z);
 }
+
+$("latest").addEventListener("click", () => {
+  $("pages").scrollTop = $("pages").scrollHeight;
+});
 
 function zeigeSzene(s) {
   $("szene-titel").textContent = s.titel;

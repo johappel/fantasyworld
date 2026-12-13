@@ -4,6 +4,28 @@ Eine endlose, interaktive Geschichtenwelt: Geschichten entstehen beim Betreten, 
 
 Einstieg für Menschen und Agents: [AGENTS.md](AGENTS.md). Weltmodell: [docs/weltmodell.md](docs/weltmodell.md).
 
+## Prototyp II – Lesebuch
+
+Nach Installation der Abhängigkeiten unter Windows im Projektverzeichnis starten.
+
+```powershell
+$env:FANTASY_VERSION = "2"
+$env:FANTASY_LLM = "mock"
+.\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8012
+```
+
+[Lesebuch öffnen](http://127.0.0.1:8012). Die Offline-Demo verwendet handgeschriebene Texte.
+Für generierte Prosa FANTASY_LLM auf claude setzen und den Schlüssel über die Umgebung bereitstellen.
+Dabei gehen auch die jüngsten Erzählpassagen an den Anbieter. Die Datei .env wird nur bei
+expliziter Einbindung geladen. Ohne FANTASY_VERSION=2 startet der erste Prototyp.
+Standardspielstand für II ist var/story-v2.json. Bei FANTASY_STATE eigene Pfade pro Version angeben.
+
+Zum Ausprobieren erst zuhören, dann zum Tresen gehen, trinken und Mira einladen.
+Jeweils 30 Tage pausieren und bis zur nächsten Begegnung weitererzählen. Am Zoll anhalten
+und weitergehen. Beim Wiedersehen auf Miras Frage antworten. Zum Vergleich in einem neuen
+Durchlauf nach dem Zuhören leise aufbrechen. Neu beginnen überschreibt den aktuellen Spielstand.
+Details stehen in [ADR 0003](docs/adr/0003-erzaehlverlauf.md).
+
 ## Prototyp: Start
 
 Voraussetzung: Python 3.11 oder neuer.
