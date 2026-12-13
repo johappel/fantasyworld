@@ -62,18 +62,31 @@ Die zentrale Frage des Finales bleibt in allen Durchläufen gleich.
 | Dorf vernichtet | Keine organisierte Dorfhilfe. Einzelne Überlebende brauchen eine belegte eigene Geschichte. | Eine erfundene Ersatzgruppe gleicht den Verlust automatisch aus. |
 | Protagonist bleibt fern | Der vorbereitete Verlauf und eigenständige Reaktionen entscheiden über die Weltlage. | Die Welt wartet unbegrenzt oder der Spieler erhält Wissen ohne Quelle. |
 
-Noch zu entscheiden ist die Grenze zwischen einer unumkehrbaren Weltfolge
-und einer Entscheidung, die dem Spieler vorbehalten bleibt. Insbesondere darf
-eine abgelaufene Frist niemals als vom Spieler gewählter Verrat gelten.
-Bis zur Klärung gelten die Invarianten in [AGENTS.md](../AGENTS.md).
+Am 13. Dezember 2026 hat der Projektverantwortliche die
+[Grenzen für Abwesenheit, persönliche Folgen und Zuhören](entscheidungsspielraum.md)
+festgelegt. Bei bewusst gewählter Abwesenheit darf das Dorf aus ausreichenden
+Weltursachen auch ohne Warnung verloren gehen. Tod, Verrat und der endgültige
+Verlust einer engen Bindung erfordern eine ausdrückliche Entscheidung. Nähe und
+Vertrauen dürfen sich eigenständig ändern. Beim Zuhören hält die Handlung vor
+einem angekündigten dauerhaften Verlust an der letzten echten Eingriffschance an.
+Ob eine solche Chance besteht, ist für jede Folge einzeln zu prüfen. Kann der
+Protagonist den Verlust des Ortes nicht verhindern, kann er unter Umständen
+noch die Versorgung der Bewohner sichern.
 
 ## Arbeitsplan für die Architekturphase
 
-Alle Pakete sind offen. Die Aufteilung und Modellwahl sind Vorschläge.
+Die drei Entscheidungen in A sind getroffen. Die Auslegung von A76 und A94 sowie
+die genaue Abgrenzung enger Bindungen bleiben Vorschläge. Für B bis D liegen
+[Staffelverläufe, Ereignisablauf und Schemaabgleich](architektur-papierprobe.md)
+als gemeinsam geprüfter Papierentwurf vor. Nächster Arbeitsschritt ist E.
+E bis H sind offen. **Der Orchestrator trägt für alle Pakete die Gesamtverantwortung.**
+Die zweite Spalte schlägt vor, wer das Ergebnis erarbeitet. Der Orchestrator
+delegiert sämtliche Programmierarbeit gemäß [AGENTS.md](../AGENTS.md).
+In dieser Phase gibt es weiterhin keinen Programmierauftrag.
 Ein Paket ist erst abgeschlossen, wenn sein Ergebnis vorliegt und im Hauptthread
 gegen die anderen Ergebnisse geprüft wurde.
 
-| Paket | Zuständig | Voraussetzung | Erwartetes Ergebnis |
+| Paket | Vorgeschlagene Ausführung | Voraussetzung | Erwartetes Ergebnis |
 | --- | --- | --- | --- |
 | A | ASTRA mit Projektverantwortlichem | keine | Festlegen, welche Bögen, Rollen, Verluste und Spielerentscheidungen geschützt sind. Grenzfälle für Abwesenheit und reines Zuhören entscheiden. |
 | B | Sol | A | Einen konkreten Staffel- und Episodenplan auf Papier ausarbeiten, einschließlich Referenzverlauf, früher Verzweigung, später Einlösung und Übergang zur Folgestaffel. |
@@ -84,8 +97,11 @@ gegen die anderen Ergebnisse geprüft wurde.
 | G | Luna, danach ASTRA | E, F | Unabhängige Gegenproben, Kostenrechnung und Grenzen der Lösung dokumentieren. Keine Schätzung als Messwert ausgeben. |
 | H | ASTRA mit Projektverantwortlichem | G | Offene Widersprüche bewerten, Entscheidungen dokumentieren und den kleinstmöglichen nächsten Prüfauftrag zur Freigabe vorlegen. |
 
-B, C und D können parallel laufen. Für jeden separaten Thread den Auftrag so
-formulieren, dass er ohne den Chatverlauf verständlich ist.
+B, C und D können parallel laufen. Der Orchestrator vergibt Aufträge direkt
+oder stellt dem Projektverantwortlichen einen kopierfertigen Prompt zur
+Weitergabe bereit. Bei manueller Übergabe nennt er auch die benötigten
+Unterlagen und das erwartete Rückgabeformat. Der Prompt muss ohne Zugriff
+auf den Chatverlauf verständlich sein.
 
 > **Auftrag** Paket und zu beantwortende Frage.
 > **Grundlage** Version, relevante Dateien, getroffene Entscheidungen und Annahmen.
@@ -95,7 +111,7 @@ formulieren, dass er ohne den Chatverlauf verständlich ist.
 
 ## Vor der Freigabe nachweisen
 
-- [ ] Die Papierprobe enthält für jeden Pfad Ursache, Wissensträger, Zeitpunkt,
+- [x] Die [Papierprobe](architektur-papierprobe.md) enthält für jeden Pfad Ursache, Wissensträger, Zeitpunkt,
   Änderung, ausgeschlossene Zukunft und sichtbare Folge bis ins Finale.
 - [ ] Mindestens ein unerwarteter Eingriff, eine Verweigerung, reines Zuhören und
   ein längerer Zeitsprung funktionieren ohne eigens programmierte Einzelantwort.
@@ -112,6 +128,6 @@ formulieren, dass er ohne den Chatverlauf verständlich ist.
 - [ ] Der Projektverantwortliche hat die Architekturentscheidungen, verbleibende
   Risiken und einen begrenzten Auftrag mit Erfolgskriterien ausdrücklich freigegeben.
 
-**Erste gemeinsame Entscheidung für A:** Darf das Dorf in Abwesenheit des
-Protagonisten unwiederbringlich verloren gehen? Falls ja, welche vorherigen
-Warnungen, Eingriffsmöglichkeiten und Grenzen für persönliche Verluste gelten?
+**Nächster Nachweis für E.** Zwei Spielstände aus demselben Seed am zweiten Tag
+um 18 Uhr rekonstruieren. Einer hält nach einer Warnung beim Zuhören an, im
+anderen ist die Spielfigur ohne diese Kenntnis unterwegs.

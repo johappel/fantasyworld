@@ -88,16 +88,24 @@ Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 
 ## Orchestrierung der Projektarbeit
 
-- Der Hauptthread koordiniert die Arbeit. Bevorzugtes Modell ist ASTRA
-  (`gpt-6.3-astra`). Es verantwortet Architektur, Abhängigkeiten, Konfliktlösung,
-  gemeinsame Prüfung und die Empfehlung an den Projektverantwortlichen.
+- Der Orchestrator im Hauptthread trägt für jedes Paket die Gesamtverantwortung.
+  Bevorzugtes Modell ist ASTRA (`gpt-6.3-astra`). Der Orchestrator entwirft die
+  Architektur, formuliert Aufträge, koordiniert Abhängigkeiten, prüft Ergebnisse
+  und legt dem Projektverantwortlichen Entscheidungen zur Freigabe vor.
+- Der Orchestrator programmiert nicht selbst. Er delegiert nach entsprechender
+  Freigabe sämtliche Programmierarbeiten, auch kleine Korrekturen, Testcode,
+  Skripte und die Auflösung von Konflikten im Code. Er darf Code lesen,
+  bestehende Prüfungen ausführen und Nachbesserungen beauftragen.
 - Bei mehrteiligen Architekturaufträgen delegiere unabhängige, klar begrenzte Pakete
   nach dem Arbeitsplan an kleinere Modelle, sofern verfügbar. Nutze bevorzugt
   `gpt-6.2-sol` für fachliche Teilentwürfe und `gpt-6-luna` für Abgleiche und Prüffälle.
   Delegierte Agenten führen nur ihr Paket aus und delegieren nicht weiter.
 - Prüfe die verfügbare Modellwahl. Diese Datei schaltet kein Modell um. Falls die
-  Umgebung keine passende Delegation unterstützt, bearbeite die Pakete nacheinander
-  im Hauptthread und benenne die Abweichung. Keine Modellnamen vortäuschen.
+  Umgebung keine passende Delegation unterstützt, kann der Orchestrator rein
+  konzeptionelle Arbeiten selbst übernehmen. Für Programmierarbeiten liefert er
+  dann einen eigenständig verständlichen Prompt zur Weitergabe durch den
+  Projektverantwortlichen. Diese manuelle Übergabe ist auch auf Wunsch möglich.
+  Bis zur Rückgabe und Prüfung bleibt der Auftrag offen. Keine Modellnamen vortäuschen.
 - Der Hauptthread vergibt pro Datei genau eine Schreibzuständigkeit. Standard für
   Teilaufträge ist eine Rückgabe im Thread. Nur der Hauptthread integriert gemeinsame
   Dokumente und hält Entscheidungen samt offenen Einwänden fest.
