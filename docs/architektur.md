@@ -1,10 +1,57 @@
 # Architektur vor dem nächsten Prototyp
 
-**Stand: Entwurf zur Diskussion. Kein Implementierungsauftrag.** Grundlage sind
+**Stand: Offline-Test und lokale Modellevaluation freigegeben.** Ein neuer
+Spielprototyp ist weiterhin nicht beauftragt. Grundlage sind
 [Idee](idee.md), [Beispielsitzung](beispielsitzung.md), [Weltmodell](weltmodell.md)
 und die Auswertung der drei Prototypen. Das [Schema](../canon/schema/kanon.schema.json)
 bleibt für bestehende Daten verbindlich. Die folgenden Begriffe beschreiben
 Verantwortlichkeiten. Noch ist offen, welche davon neue Datenstrukturen brauchen.
+
+## Modellbetrieb
+
+**Variante zur Prüfung.** Ein stärkeres Cloudmodell entwirft einmalig den
+ersten Seed aus einer freigegebenen Weltbeschreibung. Vor Spielbeginn
+werden Ausgangsfakten, Referenzverlauf und Alternativen getrennt geprüft
+und versioniert. Die Cloud hat keinen direkten Schreibzugriff auf den Kanon.
+Laden und Weiterspielen benötigen nach Übernahme des Seeds keinen Cloudzugriff.
+
+Für alle [Rollen](modellrollen.md) im laufenden Spiel ist
+[PipSqueak 3 über Ollama](https://ollama.com/coolc4228/pipsqueak3)
+der erste lokale Kandidat. Dazu zählen auch Planänderungen und der Entwurf
+der Folgestaffel aus dem tatsächlichen Spielstand. Die Rollen erhalten
+getrennte Kontexte. Spielereingaben, Chronik und DIFF bleiben lokal.
+Ein automatischer Wechsel zur Cloud ist ausgeschlossen.
+
+Der Anbieter beschreibt ein experimentelles Dialog- und Rollenspielmodell
+auf Basis von Qwen3 8B mit eigenem Persönlichkeitsprompt. Für die
+[lokale Messung](architektur-gegenproben.md) die genaue Modellfassung und
+den wirksamen Systemprompt festhalten. Prüfen, ob der Modellcharakter
+Figurenstimmen überlagert oder bei der Absichtsdeutung Handlungen hinzuerfindet.
+Die Eignung für deutsche Dialoge und strukturierte Vorschläge ist offen.
+
+## Optionale Sprachausgabe über OpenRouter
+
+Für den Hörmodus ist [Qwen-Audio-3.1-TTS Next](https://openrouter.ai/qwen/qwen-audio-3.1-tts-next)
+mit der Kennung `qwen/qwen-audio-3.1-tts-next` vorgesehen. Das vorgelegte
+Beispiel verwendet [Flash](https://openrouter.ai/qwen/qwen-audio-3.1-tts-flash)
+(`qwen/qwen-audio-3.1-tts-flash`). Vor einem Hörtest die Verfügbarkeit
+der Beispielstimme `longanhuan_v3.1`, deutsche Aussprache, MP3-Ausgabe und
+die Beschränkung auf Alibaba für Next prüfen. Kein stiller Modellwechsel.
+
+1. Erst nach ausdrücklicher Aktivierung der externen Sprachausgabe sendet
+   der Server den geprüften, sichtbaren Erzählabschnitt an
+   `POST https://openrouter.ai/api/v1/audio/speech`. Auch dieser Text kann
+   persönliche Inhalte enthalten. Vor Aktivierung auf die Übertragung an
+   OpenRouter und den ausgewählten Anbieter hinweisen. Keine Rohdialoge,
+   Rollenprompts, verborgenen Sichten oder Spielstände übertragen.
+   `OPENROUTER_API_KEY` bleibt ausschließlich in der Serverumgebung.
+2. Der bestätigte Text ist sofort lesbar. Wiedergabe, Pause, Wiederholung
+   und Ausfälle ändern weder Weltzeit noch Entscheidungen. Bei einem
+   Szenenwechsel veraltete Audioantworten verwerfen. Vor einem Schutzhalt
+   keine Fortsetzung vorauslesen. Bei Ausfall bleibt der Text verfügbar.
+3. Zeit bis zum ersten hörbaren Satz und Kosten je Hörstunde separat messen
+   und bei aktiviertem Hörmodus in die Gesamtkosten einbeziehen. Die
+   bestehende Modellrechnung enthält keine Sprachsynthese.
 
 ## Was bleibt, was darf sich ändern?
 
@@ -78,8 +125,13 @@ noch die Versorgung der Bewohner sichern.
 Die drei Entscheidungen in A sind getroffen. Die Auslegung von A76 und A94 sowie
 die genaue Abgrenzung enger Bindungen bleiben Vorschläge. Für B bis D liegen
 [Staffelverläufe, Ereignisablauf und Schemaabgleich](architektur-papierprobe.md)
-als gemeinsam geprüfter Papierentwurf vor. Nächster Arbeitsschritt ist E.
-E bis H sind offen. **Der Orchestrator trägt für alle Pakete die Gesamtverantwortung.**
+als gemeinsam geprüfter Papierentwurf vor. Der [Speichervertrag aus E](adr/0005-spielstand.md)
+ist mit A bis D auf Papier abgeglichen. Die [Modellrollen aus F](modellrollen.md)
+sind an beiden Läufen aus E geprüft. Für G liegen die
+[Gegenproben, Lesetexte und Kostenrechnung](architektur-gegenproben.md) vor.
+Für [H](architektur-review.md) liegt die Entscheidungsvorlage vor.
+Der begrenzte Offline-Test und die lokale Modellevaluation sind freigegeben.
+**Der Orchestrator trägt für alle Pakete die Gesamtverantwortung.**
 Die zweite Spalte schlägt vor, wer das Ergebnis erarbeitet. Der Orchestrator
 delegiert sämtliche Programmierarbeit gemäß [AGENTS.md](../AGENTS.md).
 In dieser Phase gibt es weiterhin keinen Programmierauftrag.
@@ -115,19 +167,18 @@ auf den Chatverlauf verständlich sein.
   Änderung, ausgeschlossene Zukunft und sichtbare Folge bis ins Finale.
 - [ ] Mindestens ein unerwarteter Eingriff, eine Verweigerung, reines Zuhören und
   ein längerer Zeitsprung funktionieren ohne eigens programmierte Einzelantwort.
-- [ ] Die Folge „umsehen → genauer hinhören → sieben Tage warten → hmm → umsehen“
+- [x] Die Folge „umsehen → genauer hinhören → sieben Tage warten → hmm → umsehen“
   wurde auf Informationsgewinn, Kontinuität und Handlungsmöglichkeiten geprüft.
-  Eine zweite Person bewertet den Lesefluss anhand der tatsächlichen Texte.
-- [ ] Ein Beispielspielstand lässt sich auf Papier aus Ausgangsversion und DIFF
+  Der Projektverantwortliche hat den Lesefluss der [fünf Texte](architektur-gegenproben.md) positiv bewertet.
+- [x] Ein Beispielspielstand lässt sich auf Papier aus Ausgangsversion und DIFF
   rekonstruieren. Doppelte Ereignisse, widersprüchliche Änderungen und abweichende
   Seed-Versionen haben eine definierte Behandlung.
-- [ ] Kostenrahmen und akzeptable Wartezeit sind vereinbart. Szenarien für
+- [x] [Vorläufige Ziele für Kosten und Wartezeit](architektur-gegenproben.md) sind vereinbart. Die Messung steht aus. Szenarien für
   Gespräch, Abwesenheit und viele gleichzeitige Folgen trennen Vorbereitung,
   laufende Aufrufe, Ein- und Ausgabetokens, Wiederholungen und Ausfallbetrieb.
   Der Vergleich mit vollständiger Neugenerierung weist Annahmen und Preise aus.
 - [ ] Der Projektverantwortliche hat die Architekturentscheidungen, verbleibende
   Risiken und einen begrenzten Auftrag mit Erfolgskriterien ausdrücklich freigegeben.
 
-**Nächster Nachweis für E.** Zwei Spielstände aus demselben Seed am zweiten Tag
-um 18 Uhr rekonstruieren. Einer hält nach einer Warnung beim Zuhören an, im
-anderen ist die Spielfigur ohne diese Kenntnis unterwegs.
+**Nächster Schritt.** Die [beiden freigegebenen Prüfungen](architektur-review.md)
+auswerten. Die offenen Nachweise bleiben bis zur jeweiligen Prüfung sichtbar.
