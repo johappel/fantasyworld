@@ -18,7 +18,7 @@ Dann [http://localhost:8000](http://localhost:8000) öffnen. Ohne Schlüssel lä
 
 ```bash
 export ANTHROPIC_API_KEY=...          # nie ins Repo legen
-export FANTASY_MODEL=claude-sonnet-5-5   # optional, Standard
+export FANTASY_MODEL=claude-haiku-5-5   # optional, Standard
 python3 -m uvicorn server.app:app --port 8000
 ```
 
