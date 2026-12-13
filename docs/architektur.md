@@ -1,0 +1,117 @@
+# Architektur vor dem nächsten Prototyp
+
+**Stand: Entwurf zur Diskussion. Kein Implementierungsauftrag.** Grundlage sind
+[Idee](idee.md), [Beispielsitzung](beispielsitzung.md), [Weltmodell](weltmodell.md)
+und die Auswertung der drei Prototypen. Das [Schema](../canon/schema/kanon.schema.json)
+bleibt für bestehende Daten verbindlich. Die folgenden Begriffe beschreiben
+Verantwortlichkeiten. Noch ist offen, welche davon neue Datenstrukturen brauchen.
+
+## Was bleibt, was darf sich ändern?
+
+| Ebene | Vorbereitet | Individuell veränderlich |
+| --- | --- | --- |
+| Welt und ewiger Bogen | Naturgesetze, Ausgangslage, große Kräfte | Machtverhältnisse und dauerhafte Spuren |
+| Staffel | Grundkonflikt, mögliche Enden, Abhängigkeiten über Episoden hinweg | Bündnisse, Rollen, erreichbare Enden |
+| Episode | Dramatische Frage, Verlauf ohne Eingriff, Fristen, Wendepunkte | Ursachenketten, Verlauf, Verluste und Auflösung |
+| Persönliche Geschichte | Ausgangsbeziehungen und Interessen | Wissen, Vertrauen, Versprechen, selbst gewählte Vorhaben |
+| Szene | Aktuelle Lage und wahrnehmbare Anlässe | Gespräch, freie Absicht, Reaktion und unmittelbare Folge |
+
+Der Seed bezeichnet hier das einmal erzeugte, versionierte Ausgangsmaterial.
+Bewahre es zusammen mit seiner Kennung auf. Eine Zufallszahl allein genügt
+nicht, um generierte Texte oder Pläne zuverlässig wiederherzustellen.
+
+## Ablauf, den der Entwurf erklären muss
+
+1. **Vorbereiten.** Für jeden Bogen den Verlauf ohne Eingriff festlegen. Jede
+   Möglichkeit nennt Ursachen, Voraussetzungen, Zeitfenster, Betroffene, Wirkung,
+   Gegenwirkung und spätere Abhängigkeiten. Festlegen, ob Eintritt, Wirkung oder
+   nur die dramaturgische Frage verbindlich ist. Alternativen dürfen einander ausschließen.
+2. **Auslösen.** Spielzeit, Jahreszeit, eine Handlung oder der Ablauf einer Frist
+   machen Ereignisse möglich. Bestimme Betroffene auch über Beziehungen und Orte.
+   Eine Lesepause ist keine Zustimmung und verbraucht für sich keine Spielzeit.
+3. **Reagieren.** Betroffene Figuren beurteilen die Lage aus ihrer Sicht. Das
+   Modell darf eine neue Absicht oder einen geänderten Plan begründen. Prüfe,
+   was die Figur wissen und mit ihren Mitteln am Ort tatsächlich tun kann.
+   Für freie Spielerhandlungen Absicht, Versuch und Ergebnis getrennt behandeln.
+   Bei folgenreicher Mehrdeutigkeit nachfragen.
+4. **Festschreiben.** Nur eingetretene Ereignisse samt Ursachen in die Chronik
+   übernehmen. Zustandsänderung und Folgen gemeinsam prüfen. Abhängige Pläne
+   neu bewerten, unmögliche Varianten ausschließen. Keine frühere Entscheidung
+   nachträglich umdeuten. Der individuelle DIFF muss mit der zugehörigen
+   Ausgangsversion denselben Spielstand ergeben, auch ohne erneuten Modellaufruf.
+5. **Erzählen.** Die Regie wählt für den Spieler erkennbare Entwicklungen.
+   Auf genaueres Hinhören folgt etwa eine konkrete Information, eine Reaktion
+   oder ein nachvollziehbares Hindernis. Ruhe bleibt möglich. Bei Zeitsprüngen
+   die wichtigsten sichtbaren Veränderungen und offenen Möglichkeiten aufgreifen.
+6. **Weiterführen.** Spätere Ereignisse fragen die aktuelle Lage und relevante
+   Vorgeschichte ab. In die nächste Staffel gehen gültige Tatsachen, offene
+   Verpflichtungen, Beziehungen und ungelöste Konflikte ein. Verworfene
+   Alternativen dürfen nicht als Erinnerungen zurückkehren.
+
+## Gemeinsame Papierprobe
+
+Hypothese für die Architekturprüfung, keine Festlegung über Kolmsfurt.
+Ein Dorf ist gefährdet. Im Staffelfinale könnte Hilfe aus dem Dorf eintreffen.
+Die zentrale Frage des Finales bleibt in allen Durchläufen gleich.
+
+| Früherer Verlauf | Was später gilt | Woran die Prüfung scheitern würde |
+| --- | --- | --- |
+| Dorf gerettet, Vertrauen gewachsen | Die Gemeinschaft kann helfen, wenn sie den Hilferuf erhält und rechtzeitig anreisen kann. | Ein einzelnes Rettungsmerkmal garantiert Hilfe. |
+| Dorf gerettet, Bewohner erpresst | Die Bewohner können verweigern oder Bedingungen stellen. | Beide Rettungswege liefern dieselbe Zusage ohne Begründung. |
+| Dorf teilweise zerstört | Nur tatsächlich erreichbare Gruppen und Mittel stehen bereit. | Verlorene Mittel erscheinen im Finale wieder. |
+| Dorf vernichtet | Keine organisierte Dorfhilfe. Einzelne Überlebende brauchen eine belegte eigene Geschichte. | Eine erfundene Ersatzgruppe gleicht den Verlust automatisch aus. |
+| Protagonist bleibt fern | Der vorbereitete Verlauf und eigenständige Reaktionen entscheiden über die Weltlage. | Die Welt wartet unbegrenzt oder der Spieler erhält Wissen ohne Quelle. |
+
+Noch zu entscheiden ist die Grenze zwischen einer unumkehrbaren Weltfolge
+und einer Entscheidung, die dem Spieler vorbehalten bleibt. Insbesondere darf
+eine abgelaufene Frist niemals als vom Spieler gewählter Verrat gelten.
+Bis zur Klärung gelten die Invarianten in [AGENTS.md](../AGENTS.md).
+
+## Arbeitsplan für die Architekturphase
+
+Alle Pakete sind offen. Die Aufteilung und Modellwahl sind Vorschläge.
+Ein Paket ist erst abgeschlossen, wenn sein Ergebnis vorliegt und im Hauptthread
+gegen die anderen Ergebnisse geprüft wurde.
+
+| Paket | Zuständig | Voraussetzung | Erwartetes Ergebnis |
+| --- | --- | --- | --- |
+| A | ASTRA mit Projektverantwortlichem | keine | Festlegen, welche Bögen, Rollen, Verluste und Spielerentscheidungen geschützt sind. Grenzfälle für Abwesenheit und reines Zuhören entscheiden. |
+| B | Sol | A | Einen konkreten Staffel- und Episodenplan auf Papier ausarbeiten, einschließlich Referenzverlauf, früher Verzweigung, später Einlösung und Übergang zur Folgestaffel. |
+| C | Sol | A | Ereignisablauf für Fristen, gleichzeitige Auslöser, konkurrierende Ziele und Kettenreaktionen beschreiben. Abbruchbedingungen und Umgang mit unmöglichen Folgeereignissen angeben. |
+| D | Luna | A | Alle acht Bausteine mit Schema und Beispielen abgleichen. Je Anforderung vorhandene Felder, Lücken und Belegstellen zurückgeben. Keine Schemaänderung. |
+| E | ASTRA | B–D | Vertrag für Seed, Chronik, DIFF, Versionierung, Speicherstand und Wiederherstellung festlegen. Datenhoheit und Konfliktregeln klären. Bei Bedarf ADR und Migrationskonzept entwerfen. |
+| F | Sol | E | Eingaben, erlaubte Vorschläge, sichtbares Wissen, Prüfungen und Fehlerfälle je Modellrolle beschreiben. Eine unerwartete freie Handlung vollständig durchspielen. |
+| G | Luna, danach ASTRA | E, F | Unabhängige Gegenproben, Kostenrechnung und Grenzen der Lösung dokumentieren. Keine Schätzung als Messwert ausgeben. |
+| H | ASTRA mit Projektverantwortlichem | G | Offene Widersprüche bewerten, Entscheidungen dokumentieren und den kleinstmöglichen nächsten Prüfauftrag zur Freigabe vorlegen. |
+
+B, C und D können parallel laufen. Für jeden separaten Thread den Auftrag so
+formulieren, dass er ohne den Chatverlauf verständlich ist.
+
+> **Auftrag** Paket und zu beantwortende Frage.
+> **Grundlage** Version, relevante Dateien, getroffene Entscheidungen und Annahmen.
+> **Grenzen** Erlaubte Dateien, ausgeschlossene Arbeiten, kein Prototyp.
+> **Rückgabe** Ergebnis mit Belegstellen, Gegenbeispiel, offenen Fragen und betroffenen Nachbarpaketen.
+> **Abnahme** Konkreter Prüffall und erwartetes beobachtbares Ergebnis.
+
+## Vor der Freigabe nachweisen
+
+- [ ] Die Papierprobe enthält für jeden Pfad Ursache, Wissensträger, Zeitpunkt,
+  Änderung, ausgeschlossene Zukunft und sichtbare Folge bis ins Finale.
+- [ ] Mindestens ein unerwarteter Eingriff, eine Verweigerung, reines Zuhören und
+  ein längerer Zeitsprung funktionieren ohne eigens programmierte Einzelantwort.
+- [ ] Die Folge „umsehen → genauer hinhören → sieben Tage warten → hmm → umsehen“
+  wurde auf Informationsgewinn, Kontinuität und Handlungsmöglichkeiten geprüft.
+  Eine zweite Person bewertet den Lesefluss anhand der tatsächlichen Texte.
+- [ ] Ein Beispielspielstand lässt sich auf Papier aus Ausgangsversion und DIFF
+  rekonstruieren. Doppelte Ereignisse, widersprüchliche Änderungen und abweichende
+  Seed-Versionen haben eine definierte Behandlung.
+- [ ] Kostenrahmen und akzeptable Wartezeit sind vereinbart. Szenarien für
+  Gespräch, Abwesenheit und viele gleichzeitige Folgen trennen Vorbereitung,
+  laufende Aufrufe, Ein- und Ausgabetokens, Wiederholungen und Ausfallbetrieb.
+  Der Vergleich mit vollständiger Neugenerierung weist Annahmen und Preise aus.
+- [ ] Der Projektverantwortliche hat die Architekturentscheidungen, verbleibende
+  Risiken und einen begrenzten Auftrag mit Erfolgskriterien ausdrücklich freigegeben.
+
+**Erste gemeinsame Entscheidung für A:** Darf das Dorf in Abwesenheit des
+Protagonisten unwiederbringlich verloren gehen? Falls ja, welche vorherigen
+Warnungen, Eingriffsmöglichkeiten und Grenzen für persönliche Verluste gelten?

@@ -1,9 +1,34 @@
 # AGENTS.md: Endlose Geschichtenwelt (fantasyworld)
 
-Diese Datei ist der Einstieg für alle Menschen und Agents, die an diesem Repo arbeiten. Sie ist kurz gehalten; Details stehen in `docs/`.
+**Projektphase: Architekturklärung.** Die Prototypen I–III sind Vergleichsmaterial.
+Bis zum ausdrücklichen Auftrag des Projektverantwortlichen keinen weiteren Prototyp bauen
+und keine einzelnen Spielreaktionen nachprogrammieren. Auch ein positiver Architekturreview
+ist keine Baufreigabe. Bereits laufende Spielstände bleiben unberührt.
+
+Lies zuerst diese Datei, dann [Weltmodell](docs/weltmodell.md) und
+[Architekturentwurf und Arbeitsplan](docs/architektur.md). Dort stehen die offenen
+Entscheidungen, Aufgaben und Nachweise für den nächsten Auftrag. Frühere ADRs und
+Prototyp-Stufen beschreiben den bisherigen Stand.
 
 ## Worum es geht
 Eine endlose, interaktive Geschichtenwelt: Der Protagonist (Spieler) erlebt Geschichten in einer Welt, die erst beim Hinsehen entsteht und dann bleibt. Kern ist **Beziehung**, nicht Bauen. Ein Sprachmodell erzählt, aber **was gilt, steht im Kanon** (festes Weltmodell). Quellen: `docs/idee.md` (Ideenskizze), `docs/beispielsitzung.md` (durchgespielte Sitzung).
+
+## Zielarchitektur
+
+- Der **Seed** umfasst Ausgangswelt, Referenzverlauf ohne Eingriff, verknüpfte Ereignisse,
+  alternative Entwicklungen und langfristige Abhängigkeiten. Bereite die laufende Staffel
+  und ihre Episoden vor. Die nächste Staffel baut auf der tatsächlich erlebten Welt auf.
+- Ereignisse auf allen Bögen, Jahreszeiten und Beziehungen treiben die Welt an. Betroffene
+  Wesen handeln aus eigenem Wissen, Antrieb, Vermögen und Gelegenheit. Auch beim Zuhören
+  und bei Abwesenheit schreitet die Geschichte nach den Regeln der Spielzeit fort.
+- Lege je Konflikt fest, was bestehen bleibt und was verhindert, verändert oder ersetzt
+  werden kann. Zusammenlaufende Zweige behalten ihre Folgen. Keine künstliche Ersatzfigur,
+  die den Erfolg des Spielers entwertet.
+- Der **Kanon** hält fest, was tatsächlich gilt. Halte den versionierten Plan getrennt
+  von Chronik und individuellen Abweichungen (DIFF). Eine mögliche Zukunft ist kein Fakt.
+- Der Spieler bestimmt seine Absicht frei. Die Regie wählt wahrnehmbare Folgen aus.
+  Figuren und Beziehungen dürfen die Handlung über Episodengrenzen hinweg verändern.
+  Weder Stichwortlisten noch feste Antwortmenüs definieren den Handlungsraum.
 
 ## Leitprinzipien (Manifest, nicht Regelwerk)
 1. Alles ist ein **Wesen** oder ein **Ereignis**; jede Änderung ist ein Ereignis mit Ursache.
@@ -21,7 +46,7 @@ Verbindlich ist das Schema `canon/schema/kanon.schema.json`; erklärt wird es in
 3. **Sicht** (`sichten`): Wahrheit (Träger `kanon`), Glaube, Lüge, Gerücht, Ruf; jede Sicht hat einen Träger.
 4. **Antriebe** (`antriebe`): Ziele, Werte, Gefühle, Missionen, Pläne; sie wandeln sich mit Ursache.
 5. **Vermögen** (`vermoegen`): Fähigkeiten aller Träger mit Wirkung, Voraussetzung, Preis, Herkunft, Stufe.
-6. **Ereignisse** (`ereignisse`, `karten`): alles Geschehene mit Ursachen, Ort, Zeit, Wirkung; Karten sind Ereignisse, die der Erzähler zieht (auch Wegmarken).
+6. **Ereignisse** (`ereignisse`, `karten`): Geschehenes mit Ursachen, Ort, Zeit, Wirkung. Vorbereitete Karten und Wegmarken sind zunächst Möglichkeiten.
 7. **Zeit und Kräfte** (`weltuhr`, `zeit_kraefte`): Weltuhr, Zeitgeschehen, Fraktionen, Pegel und Zug/Gegenzug der Mächte.
 8. **Fäden** (`faeden`): Episode, Staffel, ewiger Bogen mit Thema, Spannungskurve, Versprechen.
 
@@ -56,21 +81,32 @@ Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 - Unumkehrbare Entscheidungen (Tod, Verrat) fallen nie automatisch.
 
 ## Umgang mit dem Sprachmodell
-- Das Modell bekommt pro Szene nur: nächste Karte, Pflichtpunkte, relevante Profile und Sicht der Beteiligten.
+- Trenne Planung, Absichtsdeutung, Figurenreaktion und Erzählung. Gib jeder Rolle nur den nötigen Kontext. Der Erzähler erhält die aktuelle Situation, wahrnehmbare Folgen, jüngsten relevanten Verlauf und freigegebene Sichten. Keine unveröffentlichten Alternativen oder fremdes Wissen.
 - Ausgaben werden gegen den Kanon geprüft; Verstöße werden korrigiert oder verworfen.
 - Prompts liegen versioniert in `narrator/prompts/` (`erzaehler_v1.md`); keine Prompts im Code verstreuen. Eine inhaltliche Änderung des Prompts bekommt eine neue Version.
-- Das Modell schlägt nur vor (Erinnerung, Glaube/Gerücht); Wahrheit, Geheimnisse und Unumkehrbares setzt nur der Kanon (`engine/plausibilitaet.py`). Geschlossene Schichten einer Beziehung erscheinen nicht im Auszug (`narrator/kontext.py`).
+- Im Bestand gelten die Grenzen von `engine/plausibilitaet.py` und `narrator/kontext.py`. Geschlossene Schichten bleiben verborgen. Im Zielbild darf das Modell zusätzlich Änderungen an Zielen, Plänen und Beziehungen vorschlagen. Erst eine geprüfte Übernahme als Ereignis ändert den Kanon. Erzähltext allein hat keine Schreibrechte.
 
-## Prioritäten (Prototyp)
-- **Muss:** Wesen, Beziehungen mit Gedächtnis, Sicht (Wahrheit/Glaube), Ereignisse mit Ursachen, Orte mit Detailgrad, eine Episode mit Wegmarken.
-- **Soll:** Antriebe/Missionen, Vermögen, Weltuhr, Spannungskurve.
-- **Später:** Staffelbogen, Mächte mit Zug/Gegenzug, Zeitgeschehen, Mehrspieler, Medien.
+## Orchestrierung der Projektarbeit
+
+- Der Hauptthread koordiniert die Arbeit. Bevorzugtes Modell ist ASTRA
+  (`gpt-6.3-astra`). Es verantwortet Architektur, Abhängigkeiten, Konfliktlösung,
+  gemeinsame Prüfung und die Empfehlung an den Projektverantwortlichen.
+- Bei mehrteiligen Architekturaufträgen delegiere unabhängige, klar begrenzte Pakete
+  nach dem Arbeitsplan an kleinere Modelle, sofern verfügbar. Nutze bevorzugt
+  `gpt-6.2-sol` für fachliche Teilentwürfe und `gpt-6-luna` für Abgleiche und Prüffälle.
+  Delegierte Agenten führen nur ihr Paket aus und delegieren nicht weiter.
+- Prüfe die verfügbare Modellwahl. Diese Datei schaltet kein Modell um. Falls die
+  Umgebung keine passende Delegation unterstützt, bearbeite die Pakete nacheinander
+  im Hauptthread und benenne die Abweichung. Keine Modellnamen vortäuschen.
+- Der Hauptthread vergibt pro Datei genau eine Schreibzuständigkeit. Standard für
+  Teilaufträge ist eine Rückgabe im Thread. Nur der Hauptthread integriert gemeinsame
+  Dokumente und hält Entscheidungen samt offenen Einwänden fest.
+- Diese Rollen gelten für die Entwicklung. Die Modellwahl des Spiels ist eine eigene Entscheidung.
 
 ## Offene Fragen
 Siehe Abschnitt „Offene Punkte" in `docs/weltmodell.md`. Neue Fragen als Issue mit Label `frage`.
 
 ## Für Agents
-- Lies zuerst diese Datei, dann `docs/weltmodell.md`.
 - Ändere keine Dateien außerhalb deines Auftrags; keine neuen Abhängigkeiten ohne Begründung im PR.
-- Erfinde keine Kanon-Fakten in Docs; beziehe dich auf die Beispielsitzung oder lege ein Issue an.
+- Erfinde keine Kanon-Fakten in Docs. Kennzeichne hypothetische Prüfszenarien ausdrücklich und halte sie von verbindlichen Beispieldaten getrennt.
 - Bei Unsicherheit: Frage im Issue oder PR, nicht raten.
