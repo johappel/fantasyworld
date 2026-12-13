@@ -108,3 +108,15 @@ def test_new_answer(game):
     game.pausieren()
     game.rueckkehr(30)
     assert "Ziel kennt" in game.naechste_szene()["text"]
+
+
+def test_pause_counts_only_elapsed_time(game):
+    play(game, "o_mira", "o_trinken", "o_komm")
+    game.kanon.get("K11")["status"] = "weitergegeben"
+    game.pausieren()
+    assert game.rueckkehr(30)["tage"] == 18.5
+    length = len(game.sitzung["book"]["entries"])
+    game.pausieren()
+    result = game.rueckkehr(14)
+    assert result["tage"] == 0 and result["stopp_karte"] == "K_abend2"
+    assert len(game.sitzung["book"]["entries"]) == length

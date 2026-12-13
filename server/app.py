@@ -12,15 +12,20 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from engine.free import FreeGame
 from engine.story import prepare
 from engine.kanon import Kanon, KanonFehler
 from engine.spiel import Spiel, SpielFehler
-from narrator.erzaehler import PROMPT_VERSION, Erzaehler, StoryNarrator
+from narrator.erzaehler import PROMPT_VERSION, Erzaehler, StoryNarrator, FreeNarrator
 from narrator.llm import Sprachmodell, waehle_modell
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+class Action(BaseModel):
+    text: str = Field(min_length=1, max_length=800)
 
 
 class WahlEin(BaseModel):
@@ -33,19 +38,23 @@ class RueckkehrEin(BaseModel):
 
 
 def erzeuge_app(kanon_pfad: str | Path | None = None, state_pfad: str | Path | None = None,
-                modell: Sprachmodell | None = None, seed: int | None = None, continuous: bool = False) -> FastAPI:
+                modell: Sprachmodell | None = None, seed: int | None = None, continuous: bool = False, free: bool = False) -> FastAPI:
     kanon_pfad = Path(kanon_pfad or os.environ.get("FANTASY_KANON", ROOT / "canon/examples/abende_kolmsfurt.json"))
-    filename = "story-v2.json" if continuous else "spielstand.json"
+    version = 3 if free else 2 if continuous else 1
+    game_type = FreeGame if free else Spiel
+    filename = "story-v3.json" if free else "story-v2.json" if continuous else "spielstand.json"
     state_pfad = Path(state_pfad or os.environ.get("FANTASY_STATE", ROOT / "var" / filename))
     seed = seed if seed is not None else int(os.environ.get("FANTASY_SEED", "1"))
-    erzaehler = (StoryNarrator if continuous else Erzaehler)(modell or waehle_modell())
+    erzaehler = (FreeNarrator if free else StoryNarrator if continuous else Erzaehler)(modell or waehle_modell())
     sperre = threading.Lock()
     app = FastAPI(title="Endlose Geschichtenwelt (Prototyp)")
     halter: dict[str, Spiel] = {}
 
     def neues_spiel() -> Spiel:
-        s = Spiel(Kanon.laden(kanon_pfad), erzaehler, seed, state_pfad)
-        if continuous:
+        s = game_type(Kanon.laden(kanon_pfad), erzaehler, seed, state_pfad)
+        if free:
+            s.start()
+        elif continuous:
             prepare(s.kanon)
             s.sitzung["version"] = 2
         s.speichern()
@@ -53,14 +62,14 @@ def erzeuge_app(kanon_pfad: str | Path | None = None, state_pfad: str | Path | N
 
     def spiel() -> Spiel:
         if "s" not in halter:
-            halter["s"] = Spiel.laden(state_pfad, erzaehler) if state_pfad.exists() else neues_spiel()
-            if (halter["s"].sitzung.get("version") == 2) != continuous:
+            halter["s"] = game_type.laden(state_pfad, erzaehler) if state_pfad.exists() else neues_spiel()
+            if halter["s"].sitzung.get("version", 1) != version:
                 halter.clear()
                 raise SpielFehler("Anderer Prototyp. Bitte getrennte Spielstände verwenden.")
         return halter["s"]
 
     def antwort(s: Spiel) -> dict:
-        return s.zustand() | {"erzaehler": erzaehler.modell.name, "prompt": "v2" if continuous else PROMPT_VERSION}
+        return s.zustand() | {"erzaehler": erzaehler.modell.name, "version": version, "prompt": "v4" if free else "v2" if continuous else PROMPT_VERSION}
 
     @app.exception_handler(SpielFehler)
     async def _spielfehler(_, e: SpielFehler):
@@ -82,6 +91,15 @@ def erzeuge_app(kanon_pfad: str | Path | None = None, state_pfad: str | Path | N
                 spiel()  # Auch vor dem Zurücksetzen die Version prüfen.
             halter["s"] = neues_spiel()
             return antwort(halter["s"])
+
+    @app.post("/api/handlung")
+    def act(action: Action):
+        with sperre:
+            if not free:
+                raise SpielFehler("Freie Eingabe gibt es in Prototyp III.")
+            s = spiel()
+            s.act(action.text.strip())
+            return antwort(s)
 
     @app.post("/api/szene")
     def szene():
@@ -115,10 +133,10 @@ def erzeuge_app(kanon_pfad: str | Path | None = None, state_pfad: str | Path | N
     @app.get("/api/chronik")
     def chronik():
         with sperre:
-            return spiel().kanon.chronik()
+            return spiel().zustand()["chronik"]
 
     app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
     return app
 
 
-app = erzeuge_app(continuous=os.getenv("FANTASY_VERSION") == "2")
+app = erzeuge_app(continuous=os.getenv("FANTASY_VERSION") == "2", free=os.getenv("FANTASY_VERSION") == "3")

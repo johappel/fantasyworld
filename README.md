@@ -4,6 +4,50 @@ Eine endlose, interaktive Geschichtenwelt: Geschichten entstehen beim Betreten, 
 
 Einstieg für Menschen und Agents: [AGENTS.md](AGENTS.md). Weltmodell: [docs/weltmodell.md](docs/weltmodell.md).
 
+## Prototyp III – Freies Spiel in Kolmsfurt
+
+Nach Installation der Abhängigkeiten im Projektordner starten.
+
+```powershell
+$env:FANTASY_VERSION = "3"
+$env:FANTASY_LLM = "mock"
+.\.venv\Scripts\python.exe -m uvicorn server.app:app --host 127.0.0.1 --port 8015
+```
+
+[Kolmsfurt öffnen](http://127.0.0.1:8015). Tippe eine Handlung pro Zug.
+Die Vorschläge füllen nur das Eingabefeld. Mit „Handeln“ schickst du es ab.
+Ein Gespräch läuft weiter, bis du etwas anderes tust. Bei einem Wechsel des
+Gesprächspartners nenne den Namen. Probier zum Beispiel diese Folge aus.
+
+1. Ich frage Torwen, was er schnitzt.
+2. Ich gehe ins Schilfland.
+3. Ich suche einen Schilfweg.
+4. Ich gehe in die Schenke.
+5. Ich zeige Hesch den Weg.
+6. Ich warte 4 Tage.
+7. Ich gehe zur Furt.
+
+Zum Vergleich kannst du in einem neuen Durchlauf Mira beim Abräumen helfen
+oder einfach warten. „Neu beginnen“ ersetzt den aktuellen Spielstand.
+Standard ist `var/story-v3.json`. Verwende für jede Version und jeden parallelen
+Server eine eigene Datei. III erwartet den Beispielkanon abende_kolmsfurt.json.
+
+Offline stammen die Reaktionen aus dem Szenario. Die lokale Erkennung kennt
+nur einen Teil möglicher Handlungen. Für zusätzliche generierte Dialogantworten mit
+vorhandener .env und installiertem python-dotenv separat starten.
+
+```powershell
+$env:FANTASY_VERSION = "3"
+$env:FANTASY_STATE = "var/story-v3-online.json"
+$env:FANTASY_LLM = "claude"
+.\.venv\Scripts\python.exe -m uvicorn server.app:app --env-file .env --host 127.0.0.1 --port 8016
+```
+
+Der [Online-Modus](http://127.0.0.1:8016) benötigt ANTHROPIC_API_KEY und ein
+verfügbares FANTASY_MODEL. Eingaben und jüngste gemeinsame Gesprächszüge
+gehen an den Anbieter. Es können API-Kosten entstehen. Private Angaben vermeiden.
+Details und Grenzen stehen in [ADR 0004](docs/adr/0004-freie-handlungen.md).
+
 ## Prototyp II – Lesebuch
 
 Nach Installation der Abhängigkeiten unter Windows im Projektverzeichnis starten.
@@ -17,7 +61,7 @@ $env:FANTASY_LLM = "mock"
 [Lesebuch öffnen](http://127.0.0.1:8012). Die Offline-Demo verwendet handgeschriebene Texte.
 Für generierte Prosa FANTASY_LLM auf claude setzen und den Schlüssel über die Umgebung bereitstellen.
 Dabei gehen auch die jüngsten Erzählpassagen an den Anbieter. Die Datei .env wird nur bei
-expliziter Einbindung geladen. Ohne FANTASY_VERSION=2 startet der erste Prototyp.
+expliziter Einbindung geladen. Ohne FANTASY_VERSION startet der erste Prototyp.
 Standardspielstand für II ist var/story-v2.json. Bei FANTASY_STATE eigene Pfade pro Version angeben.
 
 Zum Ausprobieren erst zuhören, dann zum Tresen gehen, trinken und Mira einladen.

@@ -70,7 +70,8 @@ def test_rueckkehr_fuehrt_karten_ohne_spieler_grob_aus(spiel):
 
 def test_rueckkehr_ist_gedeckelt(spiel):
     abend_eins(spiel)
-    spiel.kanon.get("K11")["status"] = "weitergegeben"
+    for card in spiel.kanon.alle("karten"):
+        card["status"] = "weitergegeben"
     spiel.pausieren()
     r = spiel.rueckkehr(400)
     assert r["tage"] == 30 and r["gekuerzt"] is True

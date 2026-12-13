@@ -52,7 +52,7 @@ function zeige(z) {
   rb.hidden = !z.rueckblick;
   if (z.rueckblick) {
     let t = z.rueckblick.text;
-    if (z.rueckblick.gekuerzt) t += ` (Simuliert wurden höchstens ${z.weltuhr.max_simulation_tage} Tage, der Rest ist Zusammenfassung.)`;
+    if (z.rueckblick.gekuerzt) t += ` (Vergangen sind ${z.rueckblick.tage} Tage.)`;
     if (z.rueckblick.stopp_karte) t += " Etwas lässt sich nicht überspringen.";
     rb.querySelector("p").textContent = t;
   }
@@ -80,7 +80,7 @@ function zeige(z) {
     const pages = $("pages");
     const entries = z.book.entries;
     $("book").hidden = !entries.length;
-    if (pages.childElementCount > entries.length) pages.replaceChildren();
+    if (pages.childElementCount > entries.length || ((z.version === 3 || z.prompt === "v3") && entries.length === 2)) pages.replaceChildren();
     for (const entry of entries.slice(pages.childElementCount)) {
       const row = el(entry.kind === "heading" ? "h2" : "p", entry.text, entry.kind);
       if (entry.source === "kanon-fallback") row.append(el("small", " · Ersatztext"));
@@ -88,8 +88,47 @@ function zeige(z) {
       if (entry.kind === "prose" || entry.kind === "recap") pages.scrollTop = row.offsetTop;
     }
   }
+  if (z.version === 3 || z.prompt === "v3") {
+    document.querySelector("h1 small").textContent = "Prototyp III";
+    document.querySelector(".book-tools strong").textContent = z.place;
+    $("ruhe").hidden = true;
+    $("action").hidden = z.phase === "pause";
+    $("present").textContent = "Anwesend · " + z.cast.join(", ");
+    $("tage").max = z.weltuhr.max_simulation_tage;
+    $("tage-max").textContent = " (bis zu " + z.weltuhr.max_simulation_tage + " Tage)";
+    $("pause").querySelector("p").textContent = "Während du wartest, verfolgen die anderen ihre Pläne.";
+    $("hints").replaceChildren(...z.hints.map(text => {
+      const button = el("button", text, "leise");
+      button.type = "button";
+      button.onclick = () => {
+        $("intent").value = text;
+        $("intent").focus();
+      };
+      return button;
+    }));
+  } else if (z.book && z.rueckblick?.stopp_karte) {
+    $("ruhe-text").textContent = z.rueckblick.text;
+  }
   zeigeSeitenleiste(z);
 }
+
+$("rest").onclick = () => $("pause-oeffnen").click();
+$("action").onsubmit = event => {
+  event.preventDefault();
+  const field = $("intent");
+  const text = field.value.trim();
+  if (!text) return;
+  aktion(async () => {
+    field.readOnly = true;
+    try {
+      zeige(await api("/api/handlung", "POST", { text }));
+      field.value = "";
+    } finally {
+      field.readOnly = false;
+      field.focus();
+    }
+  });
+};
 
 $("latest").addEventListener("click", () => {
   $("pages").scrollTop = $("pages").scrollHeight;
@@ -135,7 +174,7 @@ function zeigeSeitenleiste(z) {
   bz.replaceChildren(...z.beziehungen.map((b) => {
     const li = el("li");
     li.append(el("strong", b.name));
-    if (b.anwesend && z.szene) li.append(el("span", "hier", "dabei"));
+    if (b.anwesend && (z.szene || z.cast)) li.append(el("span", "hier", "dabei"));
     li.append(document.createTextNode(` · ${b.art} · `));
     const v = Math.round(b.vertrauen);
     const bar = el("span", v === 0 ? "0" : (v > 0 ? "+" : "−") + "●".repeat(Math.abs(v)), "vertrauen " + (v > 0 ? "pos" : v < 0 ? "neg" : ""));
@@ -148,7 +187,7 @@ function zeigeSeitenleiste(z) {
   ch.replaceChildren(...z.chronik.slice().reverse().map((c) => {
     const li = el("li");
     li.append(el("span", c.zeit + " · " + c.ort, "zeit"), el("strong", c.titel));
-    if (c.wahl) li.append(el("span", "Haltung: " + c.wahl, "wirkung"));
+    if (c.wahl) li.append(el("span", (z.cast ? "" : "Haltung: ") + c.wahl, "wirkung"));
     for (const w of c.wirkung) li.append(el("span", w, "wirkung"));
     return li;
   }));

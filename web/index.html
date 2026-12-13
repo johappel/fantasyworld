@@ -43,6 +43,17 @@
         <p class="klein" id="szene-quelle"></p>
       </section>
 
+      <form id="action" class="karte-box" hidden>
+        <label for="intent">Was tust du?</label>
+        <span id="present" class="klein"></span>
+        <textarea id="intent" maxlength="800" rows="2" required
+          placeholder="Ich frage Torwen, was er da schnitzt …"></textarea>
+        <div class="aktionen">
+          <button type="submit" class="haupt">Handeln →</button>
+          <button type="button" class="leise" id="rest">Zeit vergehen lassen</button>
+        </div>
+        <div id="hints" class="aktionen" aria-label="Anregungen zum Bearbeiten"></div>
+      </form>
       <section id="ruhe" class="karte-box" hidden>
         <p id="ruhe-text">Die Szene ist zu Ende.</p>
         <div class="aktionen">

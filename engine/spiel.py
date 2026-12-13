@@ -243,7 +243,8 @@ class Spiel:
         def tu():
             k = self.kanon
             sim = min(tage, k.uhr.max_simulation_tage)
-            ziel = k.uhr.jetzt().plus(tage=sim)
+            start = k.uhr.jetzt()
+            ziel = start.plus(tage=sim)
             ereignisse, stopp = [], None
             while k.uhr.jetzt() < ziel and not stopp:
                 von, bis = k.uhr.jetzt(), min(k.uhr.jetzt().plus(tage=1), ziel)
@@ -260,17 +261,19 @@ class Spiel:
                 if not stopp:
                     k.uhr.setze_auf(bis)
                     kartenlogik.verfallene_markieren(k)
+            elapsed = (k.uhr.jetzt().ordinal - start.ordinal) / 4
+            sim = int(elapsed) if elapsed.is_integer() else elapsed
             r = None
             if ereignisse:
                 r = self.erzaehler.rueckblick(k, ereignisse, sim)
             self.sitzung["phase"] = "ruhe"
             self.sitzung["rueckblick"] = {"tage": sim, "gekuerzt": tage > sim, "ereignisse": ereignisse, "stopp_karte": stopp,
-                                          "text": r.text if r else "Es blieb ruhig.",
+                                          "text": r.text if r else ("Eine Begegnung wartet. Wähle „Weitererzählen“." if stopp else "Es blieb ruhig."),
                                           "verworfen": r.verworfen if r else []}
             self.sitzung["ausgang"] = None
-            if self.continuous:
+            if self.continuous and (sim or ereignisse):
                 story.append(self.sitzung.setdefault("book", story.start_book()), "recap",
-                             f"{sim} Tage später · " + self.sitzung["rueckblick"]["text"])
+                             (f"{sim} Tage später · " if sim else "") + self.sitzung["rueckblick"]["text"])
             return self.sitzung["rueckblick"]
 
         r = self._atomar(tu)
