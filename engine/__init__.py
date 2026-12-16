@@ -1,1 +1,1 @@
-"""Kanon-Logik: Speicher, Weltuhr, Karten, Weitergabe, Plausibilität, Spielablauf."""
+"""Prüfung der Beispielkanons auf Schema und Invarianten."""

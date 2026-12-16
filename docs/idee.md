@@ -157,11 +157,7 @@ Sprachmodell, Bilder und Stimmen pro Szene werden teuer und langsam. Ansatz: Auf
 
 Das Datenmodell des Kanons soll sich aus den Anforderungen an das Erleben ergeben – eine Beispielsitzung ist der nächste Schritt dafür.
 
-## Architektur-Skizze
-
-&#91;embedded content: Architektur · 3 Schichten unter dem Spieler\]
-
-Das Sprachmodell erzählt nur. Was gilt – auch jede Beziehung – steht im Kanon, und neue Orte kommen aus dem simulierten Gerüst.
+Die [Spielarchitektur](spielarchitektur.md) beschreibt, wie der Kanon Beziehungen und neue Orte festhält.
 
 ## Bestehende Ansätze
 

@@ -48,10 +48,9 @@ auf seinen auslösenden Schritt. Ein verworfener Vorschlag bleibt Diagnose.
 
 ## Messung vom Auftrag bis zur Ausgabe
 
-Der bisherige [Modelladapter](../narrator/llm.py) liefert Antworttext.
-Das konfigurierte Ausgabelimit ist keine Verbrauchsmessung. Der
-[Erzähler](../narrator/erzaehler.py) kann Antworten verwerfen und neue
-anfordern. Deshalb jeden tatsächlichen Versuch am Adapter erfassen,
+Das konfigurierte Ausgabelimit ist keine Verbrauchsmessung. Die
+[Modellrollen](modellrollen.md) können Antworten verwerfen und neue
+anfordern. Deshalb jeden tatsächlichen Versuch am Modelladapter erfassen,
 bevor die fachliche Prüfung die Antwort übernimmt oder verwirft.
 Auch lokale Modelle, Vorbereitungen, Reparaturversuche und optionale
 Sprachausgabe brauchen eine eindeutige Herkunft.
@@ -132,7 +131,7 @@ Versuche geteilt durch die bekannten Gesamtkosten ausweisen. Bei unbekannten
 Werten als unvollständig markieren, bei Nenner null keinen Anteil berechnen.
 Kosten je bestätigtem Zug schließen im Filter auch gescheiterte Anläufe ein.
 
-Die [vorläufigen Ziele aus G](architektur-gegenproben.md) sind 5 Sekunden
+Die vorläufigen Ziele für den [Modellbetrieb](pruefplan.md) sind 5 Sekunden
 bis zur ersten sinnvollen Ausgabe, 15 Sekunden bis Gesprächsabschluss,
 45 Sekunden für den Zeitsprung und 1 USD pro Spielstunde. Für die Wartezeit
 zählt die verstrichene Zeit ab Absenden. Ein Ladehinweis zählt nicht.

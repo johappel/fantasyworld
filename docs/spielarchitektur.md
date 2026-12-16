@@ -1,7 +1,7 @@
 # Vom Basiswerk zur persönlichen Geschichtenwelt
 
-Facharchitektur vom 16. Dezember 2026 für den [Arbeitsplan](architektur.md).
-Sie bündelt die vereinbarte Richtung. Der erste Bauauftrag umfasst die
+Zentraler Architektur- und Arbeitsplan vom 16. Dezember 2026.
+Der erste Bauauftrag umfasst die
 [lokale Oberfläche](../README.md#lokale-bibliothek--erster-app-prototyp) aus Stufe A.
 
 **Eine Welt kann fortbestehen, auch wenn ihre Geschichten enden.** Der
@@ -23,7 +23,7 @@ einer früheren Geschichte zählt auch dann, wenn die nächste anderswo spielt.
 Der Seed aus [ADR 0005](adr/0005-spielstand.md) kann unveränderte Werkteile
 referenzieren. Aufbewahrung muss auch bei einer neuen Werkfassung funktionieren.
 Fehlt die benötigte Fassung, mit verständlicher Diagnose anhalten. Niemals
-unbemerkt die neueste einsetzen. Ein alter Spielstand aus I–III bleibt unangetastet.
+unbemerkt die neueste einsetzen. Bestehende Spielstände bleiben unangetastet.
 
 ### Geschichte, Staffel, Episode
 
@@ -203,9 +203,8 @@ Die Diagnose ist lesend und verändert weder den Kanon noch Modellkontexte.
 
 ## 8 · Bauentscheidung und Abnahme
 
-**Vorschlag für den ersten Bauauftrag.** Lokale App mit vorbereitetem
-Buchhandlungswerk, eigenem Speicherbereich und simuliertem Erzähler.
-Vorhandene Oberfläche und Serverstruktur auf Wiederverwendung prüfen.
+**Aktueller Stand.** Die lokale App bietet das vorbereitete Werk
+„Die vergessenen Wege“, ein eigenes Regal und simulierte Prologe.
 Keine Migration, kein Zugriff auf laufende Spielstände, keine externe
 Übermittlung. Keine fest verdrahteten Reaktionen für die Buchhandlung.
 
@@ -216,13 +215,12 @@ Keine Migration, kein Zugriff auf laufende Spielstände, keine externe
 | C · Freies Spiel | Lokales Modell hinter derselben Rollentrennung, eigene Kontakte, Absprachen, Zeitfortschreibung und Neuplanung. | Unerwarteter Eingriff, Verweigerung, Zuhören und Zeitsprung ohne Stichwortreaktionen. Keine vorweggenommene Zusage, keine Wissensübertragung ohne Quelle. |
 | D · Abschluss und Neustart | Epilog, Archiv, manuelle und optionale automatische Ideen, Anschlussauftrag. | Frühe Lösung bleibt gültig. Notiz überlebt Neustart, Löschen verändert die Chronik nicht. Eine Alternative verändert ihre Herkunft nicht. |
 
-**Stufe A** nutzt FastAPI und die bisherige Webtechnik ohne Build-Schritt.
-Ein eigener Einstiegspunkt trennt die App von der Spielstandsauswahl und
-Modellinitialisierung in `server/app.py`. Das Regal lebt im Arbeitsspeicher
-eines lokalen Serverprozesses. Die beiden Prüfungen aus
-[Review H](architektur-review.md) bleiben offen.
+**Stufe A** nutzt FastAPI und eine Weboberfläche ohne Build-Schritt.
+Das Regal lebt im Arbeitsspeicher eines lokalen Serverprozesses.
+[ADR 0006](adr/0006-lokale-bibliothek.md) legt die Projektstruktur fest.
+Die beiden freigegebenen Prüfungen im [Prüfplan](pruefplan.md) bleiben offen.
 
-**Vor B** den isolierten Speichertest aus H durchführen und das Ergebnis
+**Vor B** den isolierten Speichertest durchführen und das Ergebnis
 festhalten. Speicherung benötigt eine Entscheidung zu exakter Spielzeit,
 gleichzeitigen Schritten, Werkversion und zusätzlichen Daten außerhalb
 des geschlossenen Schemas. Das [Datenmodell](jona-datenmodell.md)
@@ -230,9 +228,9 @@ benennt die Lücken. Insbesondere kennt der bisherige Fadentyp keine Ebene
 „Geschichte“. Vorschlag für die erste Fassung ist ein eigener Geschichtenplan
 mit Verweisen auf Fäden. Änderungen des Kanons erfordern ADR und Migration.
 
-**Vor C** lokale Modellevaluation aus H durchführen. Deutsche Sprache,
+**Vor C** lokale Modellevaluation durchführen. Deutsche Sprache,
 Rollentreue, Wissensgrenzen, strukturierte Ausgaben, Wartezeiten und
-Kosten getrennt bewerten. Schutzregeln aus [Paket A](entscheidungsspielraum.md)
+Kosten getrennt bewerten. Offene [Schutzregeln](entscheidungsspielraum.md)
 klären. Vorschlag für A76 und A94 ist eine konkrete Referenzauflösung
 mit entfallenden verhinderten Verlusten. Enge Bindungen explizit festhalten,
 Schutz nie allein durch sinkendes Vertrauen löschen. Für unangekündigte

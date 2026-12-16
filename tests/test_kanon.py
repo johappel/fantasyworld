@@ -1,55 +1,35 @@
+"""Schema und Invarianten unabhängig von einem Spielablauf prüfen."""
 import json
+from pathlib import Path
 
 import pytest
 
-from engine.kanon import Kanon, KanonFehler
-from engine.pruefung import pruefe_invarianten
+from engine.pruefung import pruefe_kanon
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "canon" / "examples"
 
 
-def test_beispielkanons_sind_gueltig(kanon):
-    assert kanon.pruefen() == []
-    assert Kanon.laden("canon/examples/kolmsfurt.json").pruefen() == []
+@pytest.mark.parametrize("path", sorted(EXAMPLES.glob("*.json")), ids=lambda path: path.name)
+def test_valid_example(path):
+    assert pruefe_kanon(json.loads(path.read_text(encoding="utf-8"))) == []
 
 
-def test_schema_und_invarianten_schlagen_an(kanon):
-    d = kanon.momentaufnahme()
-    d["ereignisse"][0]["ursachen"] = []
-    assert Kanon(d).pruefen()                      # Schema: mindestens eine Ursache
-    d = kanon.momentaufnahme()
-    d["ereignisse"][0]["ort"] = "Nirgendwo"
-    assert any("unbekannte id" in f for f in pruefe_invarianten(d))
-    d = kanon.momentaufnahme()
-    d["ereignisse"][0]["zeit"] = {"jahr": 9}
-    assert any("nach der Weltuhr" in f for f in pruefe_invarianten(d))
-    d = kanon.momentaufnahme()
-    d["ereignisse"][0]["unumkehrbar"] = True        # ohne Entscheidung als Ursache
-    assert any("unumkehrbar" in f for f in pruefe_invarianten(d))
+@pytest.mark.parametrize(("changes", "message"), [
+    ({"ursachen": []}, "schema:"),
+    ({"ort": "Nirgendwo"}, "unbekannte id"),
+    ({"zeit": {"jahr": 9}}, "nach der Weltuhr"),
+    ({"unumkehrbar": True}, "unumkehrbar"),
+])
+def test_invalid_event(changes, message):
+    data = json.loads((EXAMPLES / "abende_kolmsfurt.json").read_text(encoding="utf-8"))
+    data["ereignisse"][0].update(changes)
+    assert any(message in error for error in pruefe_kanon(data))
 
 
-def test_speichern_prueft_und_laedt_wieder(kanon, tmp_path):
-    p = tmp_path / "k.json"
-    kanon.speichern(p)
-    assert Kanon.laden(p).daten == kanon.daten
-    kanon.daten["ereignisse"][0]["ursachen"] = []
-    with pytest.raises(KanonFehler):
-        kanon.speichern(tmp_path / "kaputt.json")
-    assert not (tmp_path / "kaputt.json").exists()
-
-
-def test_chronik_ist_die_ereignisliste(kanon):
-    c = kanon.chronik()
-    assert [e["id"] for e in c] == ["e_asche_lenkt_ab"]
-    assert c[0]["ort"] == "Kolmsfurt" and "Brand" in c[0]["beteiligte"]
-
-
-def test_ort_kette_und_namen(kanon):
-    assert kanon.ort_kette("Schenke") == ["Schenke", "Kolmsfurt", "Schilfland"]
-    assert kanon.kurzname("Mira") == "Mira"
-    assert kanon.name("r_P1_Mira") == "P1 → Mira"
-
-
-def test_momentaufnahme_stellt_wieder_her(kanon):
-    snap = kanon.momentaufnahme()
-    kanon.uhr.vorruecken(tage=3)
-    kanon.wiederherstellen(snap)
-    assert kanon.uhr.jetzt().tag == 14 and kanon.get("Mira")["name"].startswith("Mira")
+def test_time_order():
+    data = json.loads((EXAMPLES / "abende_kolmsfurt.json").read_text(encoding="utf-8"))
+    data["weltuhr"]["jetzt"] = {"jahr": 3, "tageszeit": "abend"}
+    event = data["ereignisse"][0]
+    event["zeit"] = {"jahr": 3, "tageszeit": "mittag"}
+    data["ereignisse"].append({**event, "id": "e_test", "zeit": {"jahr": 3}})
+    assert any("Zeit läuft rückwärts" in error for error in pruefe_kanon(data))

@@ -1,7 +1,4 @@
-"""Harte Prüfungen des Kanons: Schema und Invarianten (siehe AGENTS.md).
-
-Wird von Kanon.pruefen(), vom Spiel (nach jeder Änderung) und von tests/validate_examples.py benutzt.
-"""
+"""Prüft Schema und Invarianten der Beispielkanons für tests/validate_examples.py."""
 from __future__ import annotations
 
 import json
@@ -9,12 +6,17 @@ from pathlib import Path
 
 import jsonschema
 
-from .zeit import Zeit
-
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = json.loads((ROOT / "canon/schema/kanon.schema.json").read_text(encoding="utf-8"))
 BAUSTEINE = ["wesen", "beziehungen", "sichten", "antriebe", "vermoegen",
              "ereignisse", "karten", "zeit_kraefte", "faeden"]
+
+
+def _time_key(value: dict) -> tuple[int, int, int, int]:
+    """Unvollständige Zeitangaben bezeichnen den Beginn des jeweiligen Zeitraums."""
+    periods = ("morgen", "mittag", "abend", "nacht")
+    return (value["jahr"], value.get("monat", 1), value.get("tag", 1),
+            periods.index(value.get("tageszeit", "morgen")))
 
 
 def pruefe_schema(daten: dict) -> list[str]:
@@ -63,7 +65,7 @@ def pruefe_invarianten(daten: dict) -> list[str]:
                     if fk:
                         ref(fk, f"karte {k['id']}.option {o['id']}.folgekarte")
 
-    jetzt = Zeit.von_dict(daten["weltuhr"]["jetzt"])
+    jetzt = _time_key(daten["weltuhr"]["jetzt"])
     letzte = None
     for e in daten.get("ereignisse", []):
         if not e["ursachen"]:
@@ -73,7 +75,7 @@ def pruefe_invarianten(daten: dict) -> list[str]:
             ref(u["ref"], f"ereignis {e['id']}.ursache")
         for t in e.get("betrifft", []) + e.get("beteiligte", []):
             ref(t, f"ereignis {e['id']}.betrifft/beteiligte")
-        z = Zeit.von_dict(e["zeit"])
+        z = _time_key(e["zeit"])
         if z > jetzt:
             fehler.append(f"ereignis {e['id']}: liegt nach der Weltuhr")
         if letzte is not None and z < letzte:

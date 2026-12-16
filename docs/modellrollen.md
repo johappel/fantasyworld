@@ -1,8 +1,7 @@
-# Paket F – Wer darf was wissen und vorschlagen?
+# Wer darf was wissen und vorschlagen?
 
-Papierentwurf zu [A](entscheidungsspielraum.md), [B–D](architektur-papierprobe.md)
-und [E](adr/0005-spielstand.md). Die Probe ist hypothetisch. Sie erweitert
-weder die Beispielkanons noch den [dritten Prototyp](adr/0004-freie-handlungen.md).
+Die hypothetische Probe verbindet die [Schutzentscheidungen](entscheidungsspielraum.md)
+mit den beiden Läufen Z und R aus dem [Speicherentwurf](adr/0005-spielstand.md).
 Maßgeblich für die Prüfung sind insbesondere A29, A36, A75 und A97–A102
 aus der [Beispielsitzung](beispielsitzung.md).
 
@@ -42,7 +41,7 @@ enden, sofern keine gemeinsame Entscheidung dadurch vorweggenommen wird.
 Die ausstehende Reaktion bleibt dann mit Bezug auf den Empfang gespeichert.
 Eine Wiederholung setzt dort an. Bei geändertem Vorgänger erneut prüfen.
 
-Welt, Planabgleich und Fortsetzung werden nach E gemeinsam bestätigt. Bis zur
+Welt, Planabgleich und Fortsetzung werden gemäß ADR 0005 gemeinsam bestätigt. Bis zur
 fertigen Ausgabe genügt eine gespeicherte, sichtbare Kurzfassung. Eine spätere
 Textkorrektur ersetzt nur die Darstellung desselben Schritts. Laden und
 erneute Zustellung dürfen keine zweite Handlung auslösen.
@@ -79,7 +78,7 @@ ableiten und dürfen beim Laden von S1 nicht ergänzt werden.
    Zeitfreigabe auf 18 Uhr. Erneutes Laden erhält genau diesen Stand.
 5. **Planung.** Bei freiem Weg wäre die Gruppe um 6 Uhr an Tag 3 vor Ort.
    Sechs Stunden ungestörte Arbeit würden genau bis 12 Uhr reichen.
-   Nach C zählt der fristgerechte Abschluss vor der Flutwirkung. Ankunft,
+   In dieser Probe zählt ein Abschluss genau um 12 Uhr noch vor der Flutwirkung. Ankunft,
    Arbeit und Schutz müssen noch eintreten. Auch ein gerettetes Lager
    garantiert weder das Vertrauen des Rats noch die Lieferung im Finale.
 6. **Regie und Erzählung.** Die Regie wählt den gehörten Bericht, die
@@ -115,13 +114,13 @@ Aussagen und Handlungsmöglichkeiten freigeben. Berichtet die Botin der
 Spielfigur später persönlich von ihrer Suche, darf erst ab diesem Empfang
 der Bericht in der entsprechenden Variante erscheinen.
 
-## Übergabe
+## Technische Prüfung und offene Entscheidungen
 
-**G** prüft insbesondere indirekte Wissenslecks, fehlende Empfänger,
+Bei der Modellevaluation insbesondere indirekte Wissenslecks, fehlende Empfänger,
 Ausfälle zwischen Bericht und Reaktion sowie die Kosten wiederholter
-Anfragen. Die Papierprobe belegt keine zuverlässige maschinelle Prüfung
+Anfragen prüfen. Die Papierprobe belegt keine zuverlässige maschinelle Prüfung
 freier Prosa. Dafür sind absichtlich fehlerhafte Texte als Gegenprobe nötig.
 
-**H** klärt, wie lange eine Verständigung an einer Frist dauert und ob
+Offen ist, wie lange eine Verständigung an einer Frist dauert und ob
 nach einem aktiven Eingriff das bisherige Zuhörziel erneut freigegeben
 werden muss. Die Probe nimmt eine erneute Freigabe an.

@@ -48,52 +48,45 @@ Die Anforderungen A1 bis A103 sind keine hundert unabhängigen Regeln. Sie folge
 
 **Ort als Wesen und Raum.** Ein Ort hat Zustand, Geschichte, Zugehörigkeit, Gewohnheiten und Beziehungen wie jedes Wesen. Als Raum bestimmt er, wo Ereignisse möglich sind, wer anwesend ist, was man sieht und wie Wissen wandert. Er hat zwei Sichten: wie er ist (Wahrheit) und wie er gilt (Ruf, Karte).
 
-**Ereigniskarten und Weitergabe.** Ereignisse lassen sich als Karten denken, die der Erzähler vor jeder Szene zieht und in die Erzählung einbauen muss. So bleibt die Welt lebendig, ohne dass der Erzähler sie erfindet, und der Kanon behält die Kontrolle.
+**Ereigniskarten und Weitergabe.** Karten im Plan beschreiben Möglichkeiten.
+Weltuhr, Fristen, Kräfte, Antriebe, Fäden und belegte Zufallsereignisse liefern
+Anlässe zur Prüfung. Erst ein bestätigtes Ereignis mit Ursache, Ort und Zeit
+ändert den Kanon. Auch beim Rasten oder Zuhören darf die Planung künftige
+Möglichkeiten vorbereiten. Die [Erzählung](modellrollen.md) erhält nur
+freigegebene Wahrnehmungen und Aussagen.
 
-- **Gezogen wird aus dem Kanon, nicht aus einem festen Stapel.** Kandidaten liefern Zeit und Kräfte (Weltuhr, Zeitgeschehen), Antriebe (Missionen, Intrigen), Fäden (nächste Stelle der Kurve) und Zufall mit Herkunft. Prüfung und Gewichtung folgen Szene 14 und 11; die gezogene Karte ist verbindlich.
-- **Karten betreffen jeden Baustein:** ein Wesen (Ort, Figur, Macht), eine Beziehung (Bruch, Pakt), einen Faden (Wendepunkt, Verlust), die Weltlage (Erlass, Dürre) oder eine Sicht (Gerücht, Enthüllung).
-- **Weitergabe an die Betroffenen.** Jede Karte hat `betrifft` und schreibt nach der Szene in deren Attribute und Verlauf: Eigenschaften werden geändert, ein History-Eintrag mit Ursache wird angelegt, abhängige Beziehungen, Sichten und Fäden werden benachrichtigt. Ohne Weitergabe wäre die Chronik nur Text.
-- **Tempo.** Karten werden im Hintergrund gezogen und vorbereitet (z. B. beim Rasten oder in der Hörphase); die Erzählung bekommt nur die nächste Karte und ihre Pflichtpunkte.
+- **Folgen.** Für jedes betroffene Wesen, jede Beziehung, Sicht, Weltlage und jeden Faden prüfen, was sich tatsächlich ändert. Eine gesperrte Straße kann eine geplante Ankunft verhindern.
+- **Wissen.** Wer von einer Folge betroffen ist, muss sie noch nicht kennen. Wahrnehmung oder Empfang brauchen eine Quelle. Eine Nachricht und ihre Zustellung sind getrennte Ereignisse.
+- **Hypothetische Probe K9.** Brand will den Steg sperren. Erst wenn er Zugang, Mittel und Gelegenheit hat und die Sperre gelingt, ändert sich der Zugang am Steg. Eine Vertrauensänderung zwischen P1 und Brand braucht eine eigene Begründung. Ein Gerücht braucht einen Übermittlungsweg.
 
-```yaml
-+ karte K9 „Brand sperrt den Steg“   quelle: [I1, Z1, Brand-Zorn]   art: ereignis
-    betrifft: [Brand (Zustand), P1↔Brand (Beziehung), Ort Steg (Zugang), B1 (Faden), R3 (Gerücht)]
-    pflicht: [im nächsten Abschnitt zeigen, nicht auflösen]
-    weitergabe: {Brand.history += E15, Beziehung.vertrauen -1, Steg.zugang = gesperrt, B1.einsatz += 1}
-```
+**Weltuhr, Pause und Rückkehr.** Die Weltuhr ordnet Jahr, Jahreszeit, Monat,
+Tag und Tageszeit. Für minutengenaue Entscheidungen beschreibt der
+[Speicherentwurf](adr/0005-spielstand.md) die nötigen Nachweise. Beim Lesen,
+Schließen und Laden bleibt die Uhr stehen. Bei einem gewählten Zeitsprung,
+etwa einer Reise von 20 Tagen, prüft die Welt anstehende Ereignisse in zeitlicher
+Reihenfolge. Gleichzeitig fällige Vorgänge teilen eine Ausgangslage. Eine
+geschützte Entscheidung unterbricht die Reise rechtzeitig. Der Rückblick
+enthält nur das, was die Spielfigur erfahren hat.
 
-**Weltuhr, Pause und Rückkehr.** Ja, es braucht eine Weltuhr mit mehreren Zeitskalen: Jahr, Jahreszeit, Monat, Tag, Tageszeit. Ereigniskarten hängen an ihr: Jede Karte hat `gültig_ab` und `gültig_bis` (oder eine Bedingung), und der Kanon zieht sie, wenn die Uhr den Zeitpunkt erreicht. Ist der Spieler pausiert, läuft die Uhr nicht in Echtzeit, sondern in Spielzeit: Beim Wiedereinstieg wird die vergangene Spielzeit (z. B. 20 Tage) in Schritten simuliert, und die Karten, deren Zeit abgelaufen ist, werden gezogen, grob ausgeführt und an die Betroffenen weitergegeben. Der Erzähler fasst das als Rückblick zusammen und vertieft nur, was P1 betrifft. Wichtige Karten können vor Ablauf nicht übersprungen werden (Lebensgefahr, Szene 10).
+**Wegmarken.** An einer Wegmarke hält die Erzählung für eine Entscheidung
+an. Ort, Faden, Vermögen, Beziehungen und Wissen bestimmen, was die Figur
+versuchen kann. Der Spieler kann frei handeln. Die [Schutzgrenzen](entscheidungsspielraum.md)
+gelten auch für Folgen, die erst während eines Zeitsprungs entstehen.
 
-```yaml
-+ weltuhr   jahr: 3   jahreszeit: herbst   monat: 2   tag: 14   tageszeit: abend
-    skalen: {szene: Minuten, reise: Stunden, pause: Tage, weltlage: Monate, staffel: Jahre}
-    pause: {modus: spielzeit, max_simulation: 30 Tage, danach: Zusammenfassung}
-+ karte K11 „Frist der Zollherren läuft ab“   gültig_ab: Jahr 3, Monat 3, Tag 1   unvermeidbar: ja
-```
+| Hypothetische Probe | Erwartung |
+| --- | --- |
+| K11 · Die Frist der Zollherren läuft ab | Der Ablauf steht fest. Seine Folgen für Ort und Beteiligte hängen vom erreichten Zustand ab. Daraus folgt keine Entscheidung der Spielfigur. |
+| K4 · Die Glocke am Schilfrand | Entscheidet sich P1 für das Wrack, wird die Wahl als Ereignis festgehalten. Der Weg am Damm entwickelt sich nach seinen eigenen Ursachen weiter. Beim Lesen fällt keine automatische Wahl. |
 
-**Wegmarke im Weltmodell.** Eine Wegmarke ist kein eigener Baustein, sondern ein **Ereignistyp**: eine Karte, bei der die Erzählung anhält und dem Spieler eine Entscheidung gibt. Sie verbindet drei Bausteine: einen Ort (wo), einen Faden (warum jetzt) und Optionen, die aus Vermögen, Beziehungen und Wissen von P1 entstehen. Ihre Wahl wird selbst zum Ereignis und schreibt sich in History und Verläufe. Wegmarken sind selten und bewusst gesetzt (Glocke, Szene 3); unumkehrbare Wegmarken (Tod, Verrat) werden nie automatisch entschieden.
-
-```yaml
-+ karte K4 art: wegmarke   ort: Schilfrand   faden: B1 (Akt 2)
-    optionen: aus [Vermögen, Beziehungen, Wissen, Wegentscheidung]   dauer_bis_auto: 30 s (nicht bei unumkehrbar)
-    ergebnis: Ereignis E4 „P1 wählt das Wrack“   weitergabe: [P1.history, Faden B1, Pfad Damm läuft weiter]
-```
-
-**Prototyp-Stufen.**
-
-| Stufe | Inhalt | Bausteine |
-| --- | --- | --- |
-| Muss | Wesen, Beziehungen mit Gedächtnis, Sicht (Wahrheit gegen Glaube), Ereignisse mit Ursachen, Orte mit Detailgrad, eine Episode mit Wegmarken | 1, 2, 3, 6 und eine einfache Episode aus 8 |
-| Soll | Antriebe und Missionen, Vermögen, Weltuhr und einfache Weltlage, Spannungskurve | 4, 5, 7 (klein), 8 |
-| Später | Staffelbogen, Mächte mit Zug/Gegenzug, Zeitgeschehen mit Fraktionen, Mehrspieler, vollständige Medien | 7, 8 |
+Die [Spielarchitektur](spielarchitektur.md) ordnet die Umsetzung und die Abnahme der App.
 
 **Offene Punkte.**
 
 - **Kosten und Tempo:** Was läuft synchron (Erzählung), was im Hintergrund (Weltlage, Intrigen, Profile)?
-- **Pause und Rückkehr:** Beim Login ein Intro „Was inzwischen geschah“, als Hörstück mit Bildern (Slideshow) und nach Länge der Abwesenheit abgestuft: wenige Stunden bis Tage, ein Satz und ein Bild; Wochen, drei bis fünf Bilder mit den wichtigsten Karten, die P1 betreffen; Monate oder mehr, ein kurzer Rückblick mit großen Veränderungen (Weltlage, Orte, Beziehungen, Verluste). Inhalt kommt aus den abgelaufenen Ereigniskarten, Wichtiges zuerst, danach geht die Geschichte an der nächsten Wegmarke weiter.
+- **Pause und Rückkehr.** Als Option einen bebilderten oder gesprochenen Rückblick auf erlebte Spielzeit prüfen. Für Stunden oder Tage genügen vielleicht ein Satz und ein Bild, für Wochen drei bis fünf Bilder. Bei längeren Zeiträumen können die wichtigsten bekannten Veränderungen an Orten und Beziehungen im Mittelpunkt stehen. Die Fortsetzung bleibt am bestätigten Stand.
 - **Inhalt und Schutz:** Grenzen für Gewalt und Verlust, Hinweise bei starker emotionaler Bindung, Missbrauchsschutz.
 - **Modellfehler:** Erkennen, Reparieren und Rücknahme von Kanonverletzungen, ohne dass der Spieler es merkt.
-- **Spielerkontrolle:** kein Rückgängig, denn Entscheidungen sollen zählen. Ein Speicherstand ist möglich, hat aber keine Priorität.
+- **Spielerkontrolle.** Entscheidungen bleiben beim Laden erhalten. Alternative Verläufe lassen sich in isolierten Testzweigen prüfen.
 - **Mehrspieler und geteilte Welten: bewusst zurückgestellt, aber nicht ausgeschlossen, da ein zweiter Protagonist im Modell nur ein weiteres Wesen mit eigener Sicht wäre.**
 - **Langzeit-Ermüdung:** Zwei Ansätze gegen Gleichförmigkeit nach Hunderten Stunden: (1) ein Einstieg wie eine Zeitmaschine, bei dem Zeit, Inhaltskategorien (Zeitgeschichte, Fiktion, Genre) und ein Seed die Welt bestimmen, und (2) ein Repertoire an Erzählmustern, Wesen und Stilen, das durch Updates wächst. Das Mustergedächtnis (A19, A68) sorgt zusätzlich für Variation.
 - **Eingaben außerhalb der Regeln:** Unmögliches, Austricksen des Erzählers, Zerstörung der Welt. Statt starrer Regeln ein Manifest der Welt: wenige Leitsätze, die Wesen der Welt und Haltung des Erzählers beschreiben (etwa „Die Welt antwortet, aber sie biegt sich nicht“, „Entscheidungen haben Gewicht“). Das Sprachmodell ordnet Eingaben dem Manifest zu und antwortet in dessen Geist; harte Prüfungen bleiben nur für Kanon und Sicherheit.

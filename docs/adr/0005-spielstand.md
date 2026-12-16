@@ -1,9 +1,9 @@
 # ADR 0005 – Was beim Laden wieder gelten muss
 
-**Paket E · Entwurf vom 13. Dezember 2026 · zur Entscheidung in H.**
-Grundlage sind die [Schutzentscheidungen](../entscheidungsspielraum.md) und
-die [Papierprobe B–D](../architektur-papierprobe.md). Keine Freigabe für
-Schemaänderungen, Migration oder Bau.
+**Entwurf vom 13. Dezember 2026 für Stufe B der [App](../spielarchitektur.md).**
+Grundlage sind die [Schutzentscheidungen](../entscheidungsspielraum.md).
+Die Speicherprüfung steht aus. Schemaänderungen und Migration erfordern
+eine gesonderte Entscheidung.
 
 ## Welche Quelle entscheidet?
 
@@ -38,7 +38,7 @@ erst bei belegter Ankunft als eingetroffen.
    Gleichzeitige Auslöser teilen eine Ausgangslage. Die Nummer ordnet die
    Speicherung, sie entscheidet keine Konkurrenz um Mittel.
 2. Vor dem Schreiben prüft die Kanonlogik Ursachen, Vorzustände, Zeitfolge,
-   Wissen, Verfügung und Schutz nach A und C. Eine ausdrückliche Wahl muss
+   Wissen, Verfügung und Schutz vor unumkehrbaren Folgen. Eine ausdrückliche Wahl muss
    zur betroffenen Folge und offenen Entscheidung gehören. Absicht, Versuch
    und Ergebnis bleiben unterscheidbar. Bei ungeklärter Konkurrenz die
    Anfragen gemeinsam als offen sichern. Keine strittige Wirkung übernehmen.
@@ -58,14 +58,14 @@ erst bei belegter Ankunft als eingetroffen.
 | --- | --- |
 | Derselbe Auftrag im selben Lauf trifft erneut ein | Bei gleicher ID und identischem Inhalt das gespeicherte Ergebnis zurückgeben, auch nach verloren gegangener Bestätigung. Bei abweichendem Inhalt ablehnen. |
 | Andere Auftrags-ID, derselbe Empfang | Nachricht, Empfänger und Zustellvorgang identifizieren den Empfang. Keine zweite Wirkung. Eine spätere erneute Mitteilung braucht einen eigenen Vorgang. |
-| Zwei Änderungen beanspruchen denselben alten Stand | Nur gegen den aktuellen Vorgänger bestätigen. Veralteten Vorschlag neu prüfen. Bei gleichzeitigen Weltansprüchen gilt die Sachentscheidung aus C, auch wenn eine Anfrage früher gespeichert wurde. |
+| Zwei Änderungen beanspruchen denselben alten Stand | Nur gegen den aktuellen Vorgänger bestätigen. Veralteten Vorschlag neu prüfen. Bei gleichzeitigen Ansprüchen entscheidet die verfügungsberechtigte Figur nach ihrem Wissen und ihren Zielen. Die Speicherreihenfolge gibt keinen Vorrang. |
 | Abbruch, Lücke oder Widerspruch | Unbestätigten Rest ignorieren. Bei fehlendem bestätigtem Schritt, doppelter Ereignis-ID im gespeicherten Verlauf oder falschem Vorzustand Laden stoppen und letzten prüfbaren Stand zur Diagnose erhalten. Kein stiller Rücksprung. |
 | Abbild oder Version weicht ab | Fehlerhaftes Abbild verwerfen und aus der vollständigen Folge laden. Fehlt die passende Ausgangsfassung oder Regelunterstützung, bleibt der Lauf gesperrt. Gleicher Seed-Name genügt nicht. |
 
 ## Papierprobe mit zwei Läufen
 
-Hypothetische Ergänzungen zu B, ohne die zusätzliche Windenprobe. Für diese
-Probe bezeichnet **S1** genau eine archivierte Ausgabe mit identischen
+Hypothetischer Hochwasserfall. Für diese Probe bezeichnet **S1**
+genau eine archivierte Ausgabe mit identischen
 Prüfsummen und Versionen in beiden Läufen. Tag 1 um 08 Uhr sind Rat und
 Botin im Dorf, die Spielfigur am Markt des Nachbarorts. Dort sind Freiwillige
 einsatzbereit, aber noch niemandem zugesagt. Der Rat hat keine zusätzliche
@@ -97,11 +97,10 @@ nicht. Ein Eintrag „Gruppe bereits unterwegs“ ohne Aufbruch widerspricht
 dem belegten Zustand und sperrt die Übernahme. Eine Ausgabe S2 mit kürzerer
 Anreise würde die letzte Chance verschieben und darf S1 beim Laden nie ersetzen.
 
-## Übergang vom Bestand
+## Nachweise bei einem Formatwechsel
 
-Die heutige Tageszeit „Abend“ unterscheidet 18 und 21 Uhr nicht. Auch ein
-Lesebuch nach [ADR 0003](0003-erzaehlverlauf.md) belegt keinen Empfang.
-Bestehende Läufe bleiben bei ihrer bisherigen Version. Für eine spätere
+Die Tageszeit „Abend“ unterscheidet 18 und 21 Uhr nicht. Ein Lesetext
+allein belegt keinen Empfang. Für eine spätere
 Migration zunächst Original sichern und an einer Kopie Version, Zeitbelege,
 Quellen, Schutzstatus und offene Vorgänge prüfen. Fehlende Angaben bleiben
 unbekannt. Bei entscheidenden Lücken im bisherigen Format weiterführen.
@@ -109,8 +108,8 @@ Bei vollständigen Belegen die Zuordnung dokumentieren, die Kopie zweimal
 laden und Uhr, Kanon, Sichten, Mittel, Plan und Fortsetzung mit dem Original
 vergleichen. Erst nach Freigabe umstellen, Original für Rückkehr erhalten.
 
-Für F sind aus demselben Stand rollenweise freigegebene Ausschnitte abzuleiten.
+Die [Modellrollen](../modellrollen.md) erhalten aus demselben Stand jeweils freigegebene Ausschnitte.
 Insbesondere darf die Regie in R den internen Zustellfehler nicht preisgeben.
-Offen für H bleiben die genaue Grenze enger Bindungen und die Bestätigung
+Offen bleiben die genaue Grenze enger Bindungen und die Bestätigung
 der Minutenauflösung. Ein konkretes Schema und eine ausführbare Migration
 brauchen einen gesonderten Auftrag.

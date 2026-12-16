@@ -1,7 +1,7 @@
-# Paket A – Was darf die Welt ohne den Spieler entscheiden?
+# Was darf die Welt ohne den Spieler entscheiden?
 
-**Paket A im [Arbeitsplan](architektur.md) · 13. Dezember 2026.** Der Projektverantwortliche
-hat die folgenden drei Grenzen für die Zielarchitektur entschieden. Für bestehende Daten und Spielstände gelten weiterhin
+**Entscheidungen vom 13. Dezember 2026.** Der Projektverantwortliche
+hat die folgenden drei Grenzen für die [Geschichtenwelt](spielarchitektur.md) entschieden. Für den Kanon gelten
 das [Schema](../canon/schema/kanon.schema.json) und die [Invarianten](../AGENTS.md).
 Alle Szenarien auf dieser Seite sind hypothetisch.
 
@@ -113,10 +113,23 @@ schließen, muss die Regie den Halt vorziehen. Der Hinweis darf nur auf verfügb
 Wissen zurückgreifen. Die Weltuhr bleibt monoton. Eine unerwartete persönliche
 Folge braucht auch dann eine eigene Prüfung, wenn der Ort bereits verloren ist.
 
-## Was die vorhandenen Daten belegen
+### Gegenprobe mit zwei gleichzeitigen Anfragen
 
-Die Karte K11 in [Abende in Kolmsfurt](../canon/examples/abende_kolmsfurt.json)
-beschreibt eine unvermeidbare Zollfrist mit Wirkungen auf Ort und Zorn. Eine Wahl
+An Tag zwei um 18 Uhr benötigen der Schutztrupp und die Evakuierungsgruppe
+dieselbe Winde. Die Verwalterin kennt den Pegelstand und weiß von einem
+blockierten Abgang. Sie gibt dem Abtransport Vorrang. Die Reihenfolge der
+Anfragen ändert ihre Entscheidung nicht. Der Schutztrupp verfügt jetzt
+über keine Winde. Räumung und sichere Ankunft sind noch zu belegen.
+
+Beim Zuhören nach der Warnung vor der Vergabe anhalten, falls ein Eingriff
+noch möglich ist. Öffnet die Spielfigur einen belegten zweiten Zugang,
+kann die Verwalterin erst nach Empfang dieser Nachricht die Winde rechtzeitig
+für den Schutz freigeben. Fehlt die Grundlage für eine Vergabe, bleiben
+die Entscheidung und die davon abhängigen Folgen offen.
+
+## Was das Schema belegt
+
+Eine unvermeidbare Zollfrist kann den Ort verändern und Zorn auslösen. Eine Wahl
 des Protagonisten ist dafür nicht erforderlich. Das [Schema](../canon/schema/kanon.schema.json)
 kennt in `karte` Zeitgrenzen und `unumkehrbar`, in `ereignis` unter anderem `wahl`.
 Bei einer `sicht` sind nur ID, Träger und Inhalt Pflicht. Selbst `herkunft: gesehen`

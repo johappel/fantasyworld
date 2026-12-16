@@ -1,14 +1,13 @@
 # AGENTS.md: Endlose Geschichtenwelt (fantasyworld)
 
-**Projektphase: Architekturklärung.** Die Prototypen I–III sind Vergleichsmaterial.
+**Projektphase: Lokale Bibliothek, Stufe A.** Einzige App ist `server.prototype:app`.
 Bis zum ausdrücklichen Auftrag des Projektverantwortlichen keinen weiteren Prototyp bauen
 und keine einzelnen Spielreaktionen nachprogrammieren. Auch ein positiver Architekturreview
 ist keine Baufreigabe. Bereits laufende Spielstände bleiben unberührt.
 
 Lies zuerst diese Datei, dann [Weltmodell](docs/weltmodell.md) und
-[Architekturentwurf und Arbeitsplan](docs/architektur.md). Dort stehen die offenen
-Entscheidungen, Aufgaben und Nachweise für den nächsten Auftrag. Frühere ADRs und
-Prototyp-Stufen beschreiben den bisherigen Stand.
+[Spielarchitektur](docs/spielarchitektur.md). Der [Prüfplan](docs/pruefplan.md)
+hält die offenen Nachweise für die nächsten Bauabschnitte fest.
 
 ## Worum es geht
 Eine endlose, interaktive Geschichtenwelt: Der Protagonist (Spieler) erlebt Geschichten in einer Welt, die erst beim Hinsehen entsteht und dann bleibt. Kern ist **Beziehung**, nicht Bauen. Ein Sprachmodell erzählt, aber **was gilt, steht im Kanon** (festes Weltmodell). Quellen: `docs/idee.md` (Ideenskizze), `docs/beispielsitzung.md` (durchgespielte Sitzung).
@@ -55,21 +54,19 @@ Verbindlich ist das Schema `canon/schema/kanon.schema.json`; erklärt wird es in
 docs/            Idee, Beispielsitzung, Weltmodell, Entscheidungen (ADR)
 canon/schema/    Schema des Kanons (JSON Schema, verbindlich)
 canon/examples/  Beispielkanons (kolmsfurt.json, abende_kolmsfurt.json = Testszenario)
-engine/          Kanon-Logik: Speicher, Weltuhr, Karten, Weitergabe, Plausibilität, Spielablauf (kein Netz)
-narrator/        Prompts (prompts/), Kanon-Auszug, Erzähler, Anbindung des Sprachmodells (Claude, Mock)
+engine/          Prüfung der Beispielkanons auf Schema und Invarianten
 server/          FastAPI: JSON-API und Auslieferung von web/
 web/             Oberfläche in HTML, CSS, JavaScript (kein Build-Schritt)
-patterns/        Erzählmuster, Stile, Wesen-Vorlagen (Repertoire, noch leer)
-tests/           pytest (Engine, Erzähler, goldenes Szenario, API) und Beispielprüfung
+tests/           pytest (lokale App und Kanon) und Beispielprüfung
 ```
-Technik und Gründe: `docs/adr/0002-prototyp-architektur.md`. Start und Tests: `README.md`.
+Technik und Gründe: `docs/adr/0006-lokale-bibliothek.md`. Start und Tests: `README.md`.
 Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 
 ## Arbeitsweise
 - Sprache: Docs und Kommentare **Deutsch**, Code-Bezeichner Englisch.
 - Eine Änderung = ein Thema. Kleine Branches `feat/…`, `fix/…`, `docs/…`.
 - Pull Requests mit kurzer Beschreibung: Was, Warum, welche Anforderung (A-Nummer) betroffen.
-- Vor jedem PR: `pip install -r requirements-dev.txt`, dann `python3 -m pytest -q tests` und `python3 -I tests/validate_examples.py` (Beispielkanons gegen Schema und Invarianten). Tests laufen ohne Netz und Schlüssel (Mock-Erzähler).
+- Vor jedem PR: `pip install -r requirements-dev.txt`, dann `python3 -m pytest -q tests` und `python3 -I tests/validate_examples.py` (Beispielkanons gegen Schema und Invarianten). Tests laufen ohne Netz und Schlüssel.
 - Keine Schlüssel im Repo: `ANTHROPIC_API_KEY` nur aus der Umgebung. Spielstände (`var/`) werden nicht eingecheckt.
 - Änderungen am Schema des Kanons brauchen einen ADR und eine Migration.
 
@@ -83,8 +80,8 @@ Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 ## Umgang mit dem Sprachmodell
 - Trenne Planung, Absichtsdeutung, Figurenreaktion und Erzählung. Gib jeder Rolle nur den nötigen Kontext. Der Erzähler erhält die aktuelle Situation, wahrnehmbare Folgen, jüngsten relevanten Verlauf und freigegebene Sichten. Keine unveröffentlichten Alternativen oder fremdes Wissen.
 - Ausgaben werden gegen den Kanon geprüft; Verstöße werden korrigiert oder verworfen.
-- Prompts liegen versioniert in `narrator/prompts/` (`erzaehler_v1.md`); keine Prompts im Code verstreuen. Eine inhaltliche Änderung des Prompts bekommt eine neue Version.
-- Im Bestand gelten die Grenzen von `engine/plausibilitaet.py` und `narrator/kontext.py`. Geschlossene Schichten bleiben verborgen. Im Zielbild darf das Modell zusätzlich Änderungen an Zielen, Plänen und Beziehungen vorschlagen. Erst eine geprüfte Übernahme als Ereignis ändert den Kanon. Erzähltext allein hat keine Schreibrechte.
+- Prompts beim Modellbetrieb getrennt vom Code versionieren. Eine inhaltliche Änderung des Prompts bekommt eine neue Version.
+- Geschlossene Schichten bleiben verborgen. Im Zielbild darf das Modell zusätzlich Änderungen an Zielen, Plänen und Beziehungen vorschlagen. Erst eine geprüfte Übernahme als Ereignis ändert den Kanon. Erzähltext allein hat keine Schreibrechte.
 
 ## Orchestrierung der Projektarbeit
 

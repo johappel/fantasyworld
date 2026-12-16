@@ -1,6 +1,6 @@
 # Der Basisautor und die erste Staffel
 
-Arbeitsplan vom 16. Dezember 2026 zum [Spielerlebnis-Review](spielerlebnis-review.md).
+Arbeitsplan vom 16. Dezember 2026 für die [Geschichtenwelt](spielarchitektur.md).
 Der Basisautor entwirft vor der Figurenwahl das [wiederverwendbare Werk](spielarchitektur.md)
 mit Ensemble, Referenzverlauf und möglichen Abschlüssen. Der [Spielstart](spielstart.md)
 passt es an die gewählte Perspektive an. [Bruchwacht](bruchwacht.md) ist eine hypothetische Papierprobe
@@ -10,7 +10,7 @@ mit fünf Episoden, damit beide Verläufe vollständig lesbar bleiben.
 
 | Aufgabe                        | Abhängigkeit                  | Ergebnis und Prüfkriterium                                                                                                                                  | Stand                                      |
 | ------------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| BA1 Autorenauftrag             | Review                        | Weltidee, Rollen, Grenzen und Lieferumfang sind ohne Chat verständlich.                                                                                     | Unten ausgearbeitet                        |
+| BA1 Autorenauftrag             | Werkidee                      | Weltidee, Rollen, Grenzen und Lieferumfang sind ohne Chat verständlich.                                                                                     | Unten ausgearbeitet                        |
 | BA2 Staffel                    | BA1                           | Jede Episode hat eine eigene Frage. Ohne Spieler führt eine Entscheidung zur nächsten.                                                                      | Papierfassung in Bruchwacht                |
 | BA3 Freie Eingriffe            | BA2                           | Fünf Spielweisen, darunter eine frühe Lösung mit konkreten entfallenden Szenen.                                                                             | Auf Papier geprüft                         |
 | BA4 Beziehung und Fortsetzung  | BA2–3                         | Zwei Wiedersehen und zwei Staffelanfänge lassen frühere Entscheidungen erkennen.                                                                            | Auf Papier ausgearbeitet                   |
@@ -19,7 +19,7 @@ mit fünf Episoden, damit beide Verläufe vollständig lesbar bleiben.
 | BA5b Neue Eröffnung            | BA5a, Spielstart S1–S4        | Zwei Prologe zur selben Welt mit verschiedenen Figuren gemäß S5 vergleichen.                                                                                | Spezifiziert, Leseprobe offen              |
 | BA5c Gefährten und Beziehungen | BA5a                          | Besetzung, Altersprofil und mögliche Beziehungen planen. Eine enge Freundschaft und eine mögliche Paarbildung zwischen Gefährten über zwei Staffeln prüfen. | Vorgaben unten, Besetzung offen            |
 | BA6 Lokales Modell             | BA3–4                         | Getrennte Ergebnisse für Stimme, Wissen, Absichtsdeutung und Neuplanung samt Aufwand.                                                                       | Messung offen                              |
-| BA7 Speicherprüfung            | Paket H, unabhängig von BA5–6 | Unterbrechung und Laden verändern keine Zusage, Kenntnis oder Frist.                                                                                        | Separat offen                              |
+| BA7 Speicherprüfung            | ADR 0005, unabhängig von BA5–6 | Unterbrechung und Laden verändern keine Zusage, Kenntnis oder Frist.                                                                                        | Separat offen                              |
 | BA8 Freies Spiel               | Auswertung BA5–7              | Prüfen, ob ein Spieler ohne Antwortvorgaben eigene Ziele verfolgt und zurückkehren möchte.                                                                  | Gesonderte Baufreigabe erforderlich        |
 
 BA1–4 sind Konzeptarbeit. Die Abnahme durch Leser und die technische
@@ -181,5 +181,5 @@ Bei der frühen Lösung nur Ausgangslage und bestätigten Eingriff übergeben.
 Prüfen, ob der Vorschlag überholte Szenen streicht, eigenständige Ziele
 erhält und keine Geheimnisse verrät. Einen guten Dialog und eine fehlerhafte
 Planung getrennt protokollieren. Für Messwerte und Vergleichsläufe gelten
-die [Gegenproben aus G](architektur-gegenproben.md). Diese Zusatzprobe
+die Vorgaben im [Prüfplan](pruefplan.md). Diese Zusatzprobe
 ersetzt keinen der dort beschriebenen Fälle.
