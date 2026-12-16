@@ -1,8 +1,8 @@
 # Vom Basiswerk zur persönlichen Geschichtenwelt
 
 Zentraler Architektur- und Arbeitsplan vom 16. Dezember 2026.
-Der erste Bauauftrag umfasst die
-[lokale Oberfläche](../README.md#lokale-bibliothek--erster-app-prototyp) aus Stufe A.
+Nach der [lokalen Oberfläche](../README.md#lokale-bibliothek--erster-app-prototyp)
+folgen in Stufe B die Speicherung und die isolierten Autorentests.
 
 **Eine Welt kann fortbestehen, auch wenn ihre Geschichten enden.** Der
 Basisautor entwirft ein Werk, das ohne menschlichen Eingriff einen schlüssigen
@@ -216,14 +216,17 @@ Keine Migration, kein Zugriff auf laufende Spielstände, keine externe
 | D · Abschluss und Neustart | Epilog, Archiv, manuelle und optionale automatische Ideen, Anschlussauftrag. | Frühe Lösung bleibt gültig. Notiz überlebt Neustart, Löschen verändert die Chronik nicht. Eine Alternative verändert ihre Herkunft nicht. |
 
 **Stufe A** nutzt FastAPI und eine Weboberfläche ohne Build-Schritt.
-Das Regal lebt im Arbeitsspeicher eines lokalen Serverprozesses.
 [ADR 0006](adr/0006-lokale-bibliothek.md) legt die Projektstruktur fest.
-Die beiden freigegebenen Prüfungen im [Prüfplan](pruefplan.md) bleiben offen.
 
-**Vor B** den isolierten Speichertest durchführen und das Ergebnis
-festhalten. Speicherung benötigt eine Entscheidung zu exakter Spielzeit,
-gleichzeitigen Schritten, Werkversion und zusätzlichen Daten außerhalb
-des geschlossenen Schemas. Das [Datenmodell](jona-datenmodell.md)
+**Stufe B** hat mit der bestandenen [Speicherprobe](pruefplan.md) begonnen.
+Das Regal bewahrt die Werkfassung und den Einstieg bis zum Prolog lokal auf
+([ADR 0007](adr/0007-regal.md)). Das [Journal](adr/0008-journal-und-testzweige.md)
+speichert bestätigte Schritte. Die Autorenansicht bietet Testzweige für die
+belegten Schnitte der ersten Episode aus J1 mit Rückblick aus Jonas oder
+Hannahs Perspektive. Für spätere Episoden fehlen geprüfte Übergänge.
+Vor dem ersten freien Spielzug sind die genaue
+Spielzeit, gleichzeitige Schritte und zusätzliche Plandaten außerhalb
+des geschlossenen Schemas zu klären. Das [Datenmodell](jona-datenmodell.md)
 benennt die Lücken. Insbesondere kennt der bisherige Fadentyp keine Ebene
 „Geschichte“. Vorschlag für die erste Fassung ist ein eigener Geschichtenplan
 mit Verweisen auf Fäden. Änderungen des Kanons erfordern ADR und Migration.

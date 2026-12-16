@@ -4,17 +4,28 @@ import json
 import os
 from pathlib import Path
 from secrets import compare_digest
-from threading import Lock
-from typing import Literal
-from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-WEB = Path(__file__).resolve().parents[1] / "web"
+from server.branches import author_branches
+from server.library import Character, Library, LibraryError, RequestId, StartConflict, Variant, WorkSnapshot
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+
+WORK = {
+    "title": "Die vergessenen Wege",
+    "setting": "Niedersachsen · November 2026",
+    "preview": (
+        "Dienstagmorgen in der Krämergasse. Gegenüber der Bäckerei brennt zum ersten "
+        "Mal seit Elisabeth Winters Beerdigung wieder Licht in ihrer Buchhandlung. "
+        "Vor der Tür steht ein Junge mit einem Stadtplan. Warum fehlt ausgerechnet "
+        "die Straße, in der er steht?"
+    ),
+}
 
 # Nur öffentliche Angaben. Persönliche Erinnerungen stehen erst im jeweiligen Einstieg.
 CAST = {
@@ -56,35 +67,11 @@ OPENINGS = {
 }
 
 
-class Character(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True, frozen=True)
-
-    role: Literal["jona", "hannah", "custom"]
-    name: str = Field(max_length=80)
-    age: int
-    occupation: str = Field(max_length=120)
-    background: str = Field(default="", max_length=1000)
-    status: Literal["fixed", "open", "expand"]
-    profile: Literal["youth", "adult"]
-    limits: str = Field(default="", max_length=1000)
-    traits: str = Field(default="", max_length=1000)
-    skills: str = Field(default="", max_length=1000)
-    relationships: str = Field(default="", max_length=1000)
-    address: str = Field(default="", max_length=80)
-    romance: bool = False
-
-
 class Draft(Character):
-    request_id: str = Field(min_length=1, max_length=128)
+    request_id: RequestId
 
 
-class Variant(BaseModel):
-    id: str
-    character: Character
-    opening: str
-
-
-def check(draft: Draft):
+def check(draft: Draft, cast: dict):
     errors = []
     if not draft.name or not draft.occupation:
         errors.append("Bitte gib einen Namen und einen Beruf oder Alltag an.")
@@ -96,9 +83,9 @@ def check(draft: Draft):
         errors.append("Trage die festgelegte Vorgeschichte ein oder lass sie offen.")
     if draft.role == "custom":
         name = " ".join(draft.name.casefold().split())
-        if any(name == person["name"].casefold() for person in CAST.values()):
+        if any(name == person["name"].casefold() for person in cast.values()):
             errors.append("Diese Figur gibt es schon. Übernimm sie oder wähle einen anderen Namen.")
-    elif any(getattr(draft, key) != CAST[draft.role][key] for key in ("name", "age", "occupation")):
+    elif any(getattr(draft, key) != cast[draft.role][key] for key in ("name", "age", "occupation")):
         errors.append("Name, Alter und Beruf der übernommenen Figur sind im Werk festgelegt.")
     return {
         "valid": not errors,
@@ -118,16 +105,26 @@ def require_preview(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
 
 
-def create_app():
+def create_app(db_path: Path):
     app = FastAPI(openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
-    starts: dict[str, Variant] = {}
-    lock = Lock()
+    snapshot = WorkSnapshot(version=1, **WORK, characters=list(CAST.values()), openings=OPENINGS)
+    cast = {person.id: person.model_dump() for person in snapshot.characters}
+    library = Library(db_path, snapshot)
+    app.include_router(author_branches(library, require_preview))
 
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, error: RequestValidationError):
         # FastAPI würde andernfalls den beanstandeten Freitext mit zurückgeben.
         return JSONResponse({"detail": "Bitte prüfe die Angaben im Charakterbogen."}, status_code=422)
+
+    @app.exception_handler(LibraryError)
+    async def unavailable_library(request: Request, error: LibraryError):
+        return JSONResponse(
+            {"detail": "Die lokale Bibliothek konnte nicht gelesen oder gespeichert werden."},
+            status_code=503,
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get("/")
     def index():
@@ -147,42 +144,30 @@ def create_app():
 
     @app.get("/api/work")
     def work():
-        return {
-            "title": "Die vergessenen Wege",
-            "setting": "Niedersachsen · November 2026",
-            "preview": (
-                "Dienstagmorgen in der Krämergasse. Gegenüber der Bäckerei brennt zum ersten "
-                "Mal seit Elisabeth Winters Beerdigung wieder Licht in ihrer Buchhandlung. "
-                "Vor der Tür steht ein Junge mit einem Stadtplan. Warum fehlt ausgerechnet "
-                "die Straße, in der er steht?"
-            ),
-            "characters": list(CAST.values()),
-        }
+        return snapshot.model_dump(exclude={"version", "openings"})
 
-    app.post("/api/check")(check)
+    @app.post("/api/check")
+    def check_character(draft: Draft):
+        return check(draft, cast)
 
     @app.post("/api/start")
-    def start(draft: Draft) -> Variant:
-        result = check(draft)
-        if not result["valid"]:
-            raise HTTPException(422, " ".join(result["errors"]))
+    def start(draft: Draft, response: Response) -> Variant:
+        def validate():
+            result = check(draft, cast)
+            if not result["valid"]:
+                raise HTTPException(422, " ".join(result["errors"]))
+
         character = Character(**draft.model_dump(exclude={"request_id"}))
-        # Auch zwei gleichzeitig eintreffende Wiederholungen erzeugen nur eine Variante.
-        with lock:
-            previous = starts.get(draft.request_id)
-            if previous:
-                if previous.character != character:
-                    raise HTTPException(409, "Dieser Startauftrag gehört zu einem anderen Entwurf.")
-                return previous
-            variant = Variant(id=uuid4().hex, character=character, opening=OPENINGS[draft.role])
-            starts[draft.request_id] = variant
-            return variant
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            return library.start(draft.request_id, character, validate)
+        except StartConflict as error:
+            raise HTTPException(409, "Dieser Startauftrag gehört zu einem anderen Entwurf.") from error
 
     @app.get("/api/variants")
     def variants(response: Response) -> list[Variant]:
         response.headers["Cache-Control"] = "no-store"
-        with lock:
-            return list(starts.values())
+        return library.variants()
 
     @app.get("/api/author", dependencies=[Depends(require_preview)])
     def author():
@@ -234,4 +219,4 @@ def create_app():
     return app
 
 
-app = create_app()
+app = create_app(ROOT / "var" / "library-v1.sqlite3")

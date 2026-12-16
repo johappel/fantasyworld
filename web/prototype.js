@@ -13,13 +13,27 @@ const escapeText = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
 
-async function request(path, data, headers = {}) {
-  const response = await fetch("/api/" + path, data ? {
-    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)
-  } : {cache: "no-store", headers});
+class RequestError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request(path, data, headers = {}, method = data ? "POST" : "GET") {
+  const options = {method, cache: "no-store", headers: {...headers}};
+  if (data) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(data);
+  }
+  const response = await fetch("/api/" + path, options);
+  if (response.status === 204) return;
   const result = await response.json();
   if (!response.ok) {
-    throw new Error(typeof result.detail === "string" ? result.detail : "Bitte prüfe deine Angaben.");
+    throw new RequestError(
+      typeof result?.detail === "string" ? result.detail : "Die Anfrage ist fehlgeschlagen.",
+      response.status
+    );
   }
   return result;
 }
@@ -44,11 +58,11 @@ function paragraphs(text) {
 }
 
 function shelf() {
-  const stories = variants.map(({id, character}, index) => `
+  const stories = variants.map(({id, title, character}, index) => `
     <button class="card" data-page="story/${encodeURIComponent(id)}">
       <span class="eyebrow">Geschichte ${index + 1}</span>
       <strong>${escapeText(character.name)}</strong>
-      <span>${escapeText(work.title)}</span>
+      <span>${escapeText(title)}</span>
       <span class="link">Prolog lesen →</span>
     </button>`).reverse().join("");
   display(heading("Mein Bücherregal") + `
@@ -135,7 +149,7 @@ function sheet() {
   display(back("roles", "Zur Figurenwahl") + heading("Charakterbogen", work.title) + `
     <form class="panel" autocomplete="off">
       <h2>Deine Figur</h2>
-      <p>Verwende erfundene Angaben. Alle Browser an diesem lokalen Server teilen sich das Regal.</p>
+      <p>Verwende erfundene Angaben. Wenn du die Geschichte beginnst, werden Charakterbogen und Prolog dauerhaft auf dem lokalen Server gespeichert. Alle Browser mit Zugriff auf diesen Server teilen sich das Regal.</p>
       ${person ? `<p>Das Werk legt Name, Alter und Beruf bereits fest.</p>
         <ul>${person.facts.map(text => `<li>${escapeText(text)}</li>`).join("")}</ul>` :
         "<p>Erfinde eine Person für diese Geschichte. Felder mit * sind erforderlich.</p>"}
@@ -259,10 +273,10 @@ function review() {
 }
 
 function story(variant) {
-  const {character, opening} = variant;
-  display(back() + heading(work.title, "Beispielprolog") + `
+  const {title, character, opening} = variant;
+  display(back() + heading(title, "Beispielprolog") + `
     <article class="panel reading">
-      <div class="eyebrow">${escapeText(character.name)} · ${escapeText(work.setting)}</div>
+      <div class="eyebrow">${escapeText(character.name)}</div>
       ${paragraphs(opening)}
       <details><summary>Charakterbogen ansehen</summary>${facts(character)}</details>
       <p class="notice">Hier endet die Leseprobe. Im Prototyp kannst du den Einstieg mit einer anderen Figur erleben.</p>
@@ -287,13 +301,203 @@ function access(page) {
     const headers = {"X-Preview-Code": input.value};
     input.value = "";
     submit(form.querySelector("button"), async current => {
-      const result = await request(page, null, headers);
+      if (page === "developer") {
+        const result = await request(page, null, headers);
+        if (current()) developer(result);
+        return;
+      }
+      const [catalog, plan] = await Promise.all([
+        request("author/cuts", null, headers),
+        request("author", null, headers)
+      ]);
       if (!current()) return;
-      if (page === "developer") return developer(result);
-      display(back() + heading(result.title, "Beispieldaten") +
-        result.sections.map(section => `<section class="panel"><h2>${escapeText(section.title)}</h2>
-          ${paragraphs(section.text)}</section>`).join(""));
+      author(catalog, plan, headers);
     });
+  };
+}
+
+function author({episodes, cuts, perspectives, branches}, plan, headers) {
+  const option = (id, label) => `<option value="${escapeText(id)}">${escapeText(label)}</option>`;
+  const labelFor = (items, id) => items.find(item => item.id === id)?.label ?? id;
+  const shortId = id => id.slice(-8);
+  display(back() + heading("Autorenansicht", "Geschützt") + `
+    <div class="author-workspace">
+      <section class="panel author-setup" aria-labelledby="author-setup-title">
+        <h2 id="author-setup-title">Testzweig einrichten</h2>
+        <p>Wähle einen belegten Einstieg aus der J1-Chatprobe. Jeder Testzweig hat einen eigenen lokalen Speicherstand.</p>
+        <form id="author-start">
+          <label>Episode<select name="episode">${episodes.map(({id, title}) => option(id, `${id} · ${title}`)).join("")}</select></label>
+          <p class="notice" id="episode-gap" role="status" hidden></p>
+          <fieldset id="author-cut-fields">
+            <label>Ausgangsschnitt<select name="cut" required>${cuts.map(({id, label}) => option(id, label)).join("")}</select></label>
+            <label>Perspektive<select name="perspective" required>${perspectives.map(({id, label}) => option(id, label)).join("")}</select></label>
+            <div class="actions"><button class="primary">Testzweig starten</button></div>
+          </fieldset>
+        </form>
+        <form id="author-load" class="author-load">
+          <h3>Gespeicherte Testzweige</h3>
+          <p class="meta" id="author-empty">Es gibt noch keine gespeicherten Testzweige.</p>
+          <fieldset>
+            <label>Testzweig<select name="branch" required></select></label>
+            <div class="actions"><button class="secondary">Testzweig laden</button></div>
+          </fieldset>
+        </form>
+      </section>
+      <section class="panel author-run" aria-labelledby="author-run-title">
+        <h2 id="author-run-title" tabindex="-1">Verlauf der Chatprobe</h2>
+        <p id="author-status" role="status"></p>
+        <p class="error" id="author-error" role="alert" hidden></p>
+        <div id="author-position"><p class="meta">Starte einen Testzweig oder lade einen gespeicherten Stand.</p></div>
+      </section>
+    </div>
+    <details class="panel author-plan">
+      <summary>${escapeText(plan.title)}</summary>
+      ${plan.sections.map(({title, text}) => `<h3>${escapeText(title)}</h3>${paragraphs(text)}`).join("")}
+    </details>`);
+
+  const workspace = app.querySelector(".author-workspace");
+  const start = workspace.querySelector("#author-start");
+  const load = workspace.querySelector("#author-load");
+  const stage = workspace.querySelector("#author-position");
+  const status = workspace.querySelector("#author-status");
+  const errorNote = workspace.querySelector("#author-error");
+  const version = routeVersion;
+  const saved = new Map(branches.map(branch => [branch.id, branch]));
+  let active;
+  let showRecap = false;
+  let stepRequest;
+  let busy = false;
+
+  const authorRequest = (path, data, method) => request(`author/${path}`, data, headers, method);
+  const branchPath = id => `branches/${encodeURIComponent(id)}`;
+  const updateBranches = selected => {
+    const list = load.elements.branch;
+    list.innerHTML = [...saved.values()].map(({id, cut, perspective, position}) => option(id,
+      `${shortId(id)} · ${labelFor(perspectives, perspective)} · ${labelFor(cuts, cut)}${position ? ` · ${position.label}` : ""}`
+    )).join("");
+    if (selected) list.value = selected;
+    load.querySelector("fieldset").hidden = !saved.size;
+    load.querySelector("#author-empty").hidden = Boolean(saved.size);
+  };
+  const updateEpisode = () => {
+    const episode = episodes.find(item => item.id === start.elements.episode.value);
+    const gap = start.querySelector("#episode-gap");
+    const available = Boolean(episode?.available && cuts.length && perspectives.length);
+    gap.hidden = available;
+    gap.textContent = episode?.reason || "Für diese Episode fehlt ein belegter Einstieg aus der Chatprobe.";
+    start.querySelector("#author-cut-fields").hidden = !available;
+  };
+  start.elements.episode.value = episodes.find(episode => episode.available)?.id ?? episodes[0]?.id ?? "";
+  start.elements.episode.onchange = updateEpisode;
+  updateEpisode();
+  updateBranches();
+
+  function renderBranch(branch) {
+    active = branch;
+    if (!branch) {
+      stage.innerHTML = '<p class="meta">Starte einen Testzweig oder lade einen gespeicherten Stand.</p>';
+      return;
+    }
+    const {id, cut, perspective, position, next, recap} = branch;
+    stage.innerHTML = `
+      <dl class="facts author-facts">
+        <div><dt>Testzweig</dt><dd>${escapeText(shortId(id))}</dd></div>
+        <div><dt>Perspektive</dt><dd>${escapeText(labelFor(perspectives, perspective))}</dd></div>
+        <div><dt>Ausgangsschnitt</dt><dd>${escapeText(labelFor(cuts, cut))}</dd></div>
+      </dl>
+      <div class="author-stop">
+        <span class="meta">Bestätigter Stand</span>
+        <h3>${escapeText(position.label)}</h3>
+      </div>
+      <section class="author-recap" aria-labelledby="author-recap-title">
+        <h3 id="author-recap-title">Rückblick</h3>
+        <div id="author-recap-body" ${showRecap ? "" : "hidden"}>
+          ${recap.length ? `<ol>${recap.map(({text, source}) =>
+            `<li>${escapeText(text)}<small>Beleg ${escapeText(source)}</small></li>`).join("")}</ol>`
+            : '<p class="meta">Für diese Perspektive liegt bis hier kein Rückblickbeleg vor.</p>'}
+        </div>
+        <button class="author-link" id="author-recap-toggle" type="button" aria-controls="author-recap-body"
+          aria-expanded="${showRecap}">${showRecap ? "Rückblick überspringen" : "Rückblick wiederholen"}</button>
+      </section>
+      <div class="author-next">
+        ${next ? `<p><strong>Nächster Beleg</strong> · ${escapeText(next.label)}</p>
+          <button class="primary" data-author-action="advance">Schritt bestätigen →</button>`
+          : '<p class="notice">Hier endet die belegte Chatprobe.</p>'}
+      </div>
+      <div class="actions author-branch-actions">
+        <button class="secondary" data-author-action="restart">Neu ab Ausgangsschnitt</button>
+        <button class="secondary author-delete" data-author-action="discard">Testzweig verwerfen</button>
+      </div>`;
+    stage.querySelector("#author-recap-toggle").onclick = event => {
+      showRecap = !showRecap;
+      stage.querySelector("#author-recap-body").hidden = !showRecap;
+      event.currentTarget.setAttribute("aria-expanded", String(showRecap));
+      event.currentTarget.textContent = showRecap ? "Rückblick überspringen" : "Rückblick wiederholen";
+    };
+  }
+
+  async function run(operation, message, revealRecap = true) {
+    if (busy) return;
+    busy = true;
+    const controls = [...workspace.querySelectorAll("button, select")].filter(control => !control.disabled);
+    controls.forEach(control => { control.disabled = true; });
+    status.textContent = "";
+    errorNote.hidden = true;
+    try {
+      const branch = await operation();
+      if (version !== routeVersion) return;
+      showRecap = revealRecap;
+      stepRequest = null;
+      if (branch) saved.set(branch.id, branch);
+      updateBranches(branch?.id);
+      renderBranch(branch);
+      status.textContent = message;
+      workspace.querySelector("#author-run-title").focus();
+    } catch (error) {
+      if (version !== routeVersion) return;
+      if (error.status === 401 || error.status === 403) {
+        access("author");
+        showError("Der Zugang ist abgelaufen. Gib den Zugangscode erneut ein.");
+        return;
+      }
+      errorNote.textContent = error instanceof RequestError ? error.message
+        : "Der lokale Server antwortet nicht. Bitte versuche es erneut.";
+      errorNote.hidden = false;
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+      busy = false;
+    }
+  }
+
+  start.onsubmit = event => {
+    event.preventDefault();
+    if (start.querySelector("#author-cut-fields").hidden) return;
+    const {cut, perspective} = start.elements;
+    run(() => authorRequest("branches", {cut: cut.value, perspective: perspective.value}), "Testzweig gestartet.");
+  };
+  load.onsubmit = event => {
+    event.preventDefault();
+    run(() => authorRequest(branchPath(load.elements.branch.value)), "Testzweig geladen.");
+  };
+  stage.onclick = event => {
+    const action = event.target.closest("button")?.dataset.authorAction;
+    if (!active || busy) return;
+    const {id, head} = active;
+    const path = branchPath(id);
+    if (action === "advance") {
+      stepRequest ??= crypto.randomUUID();
+      run(() => authorRequest(`${path}/advance`, {head, request_id: stepRequest}),
+        "Schritt bestätigt.", showRecap);
+    }
+    if (action === "restart") {
+      run(() => authorRequest(`${path}/restart`, {}), "Neuer Zweig am Ausgangsschnitt gestartet.");
+    }
+    if (action === "discard" && window.confirm("Diesen Testzweig und seine bestätigten Schritte endgültig verwerfen?")) {
+      run(async () => {
+        await authorRequest(path, null, "DELETE");
+        saved.delete(id);
+      }, "Testzweig verworfen.");
+    }
   };
 }
 
@@ -333,7 +537,7 @@ async function route() {
   app.replaceChildren();
   if (restricted) return access(page);
   try {
-    work ??= await request("work");
+    if (page !== "story") work ??= await request("work");
     if (version !== routeVersion) return;
     if (page === "preview") return preview();
     if (page === "roles") return roles();
@@ -349,9 +553,14 @@ async function route() {
         '<p class="notice">Diese Variante ist auf dem lokalen Server nicht mehr vorhanden.</p>');
     }
     shelf();
-  } catch {
-    if (version === routeVersion) display(heading("Regal nicht verfügbar") +
-      '<p class="error">Bitte prüfe, ob der lokale Server läuft.</p><button class="primary" data-page="shelf">Erneut versuchen</button>');
+  } catch (error) {
+    if (version !== routeVersion) return;
+    const message = error instanceof RequestError
+      ? error.message
+      : "Bitte prüfe, ob der lokale Server läuft, und versuche es erneut.";
+    display(heading("Regal nicht verfügbar") +
+      `<p class="error" role="alert">${escapeText(message)}</p><button class="primary" id="retry">Erneut versuchen</button>`);
+    app.querySelector("#retry").onclick = route;
   }
 }
 

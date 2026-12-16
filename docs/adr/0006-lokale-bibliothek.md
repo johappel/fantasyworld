@@ -15,4 +15,5 @@ Die Nummern bleiben reserviert.
 Das Weltmodell, sein Schema, die Beispielkanons und die Invariantenprüfung
 bleiben als fachliche Grundlage bestehen. Die Beispiele sind ausschließlich
 Prüfdaten. ADR 0005 bleibt Entwurf für Stufe B. Diese Entscheidung ändert
-weder Schema noch Spielstände. Die App öffnet keine Dateien aus `var/`.
+weder Schema noch Spielstände. In Stufe A öffnete die App keine Dateien aus
+`var/`. Für das dauerhafte Regal gilt [ADR 0007](0007-regal.md).

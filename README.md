@@ -8,7 +8,7 @@ Einstieg für Menschen und Agents: [AGENTS.md](AGENTS.md). Weltmodell: [docs/wel
 
 ## Lokale Bibliothek · erster App-Prototyp
 
-Für [Stufe A](docs/spielarchitektur.md#8--bauentscheidung-und-abnahme) im
+Für die [lokale Bibliothek](docs/spielarchitektur.md#8--bauentscheidung-und-abnahme) im
 Projektordner mit eingerichteter Python-Umgebung starten.
 
 ```powershell
@@ -18,17 +18,36 @@ Projektordner mit eingerichteter Python-Umgebung starten.
 [Bibliothek öffnen](http://127.0.0.1:8016). Wähle das Werk über die
 Buchhandlung, übernimm Jona oder Hannah oder entwirf eine eigene Figur.
 Prüfe den Bogen und bestätige den Start. Kehre zum Regal zurück und starte
-dasselbe Werk mit einer anderen Figur. Die bisherigen Einstiege bleiben
-in diesem Serverprozess abrufbar.
+dasselbe Werk mit einer anderen Figur. Starte den Server neu und öffne
+die Geschichten im Regal. Jede behält ihren Titel, ihre Figur und ihren Prolog.
 
-Die Erprobung endet beim simulierten Prolog. Alle Browser am selben lokalen
-Server teilen sich das Regal. Verwende erfundene Angaben. Beim Beenden des
-Servers gehen die Varianten verloren. Autoren- und Developeransicht zeigen
+Die Spieleransicht endet beim simulierten Prolog. Alle Browser am selben lokalen
+Server teilen sich das Regal. Verwende erfundene Angaben. Ab „Geschichte beginnen“
+speichert die App die bestätigten Angaben dauerhaft und unverschlüsselt in
+`var/library-v1.sqlite3`. Für eine Sicherung den Server beenden und die Datei
+kopieren. Frühere Varianten aus dem Arbeitsspeicher lassen sich nach einem
+Neustart nicht zurückholen. Autoren- und Developeransicht zeigen
 separate Beispiele. Um sie freizuschalten, setze vor dem Start in derselben
 PowerShell-Sitzung `$env:FANTASY_PREVIEW_CODE` auf einen selbst gewählten
 Testcode aus ASCII-Zeichen und gib ihn in der jeweiligen Ansicht ein. Ohne Konfiguration
 bleiben beide Bereiche gesperrt. Verwende dafür kein bestehendes Passwort.
-Die App braucht weder Modellschlüssel noch Daten aus `var/`.
+Die App braucht keinen Modellschlüssel. Alte Spielstände bleiben unberührt.
+
+### Einen Testzweig öffnen
+
+1. Öffne mit dem Testcode die Autorenansicht. Die Chatprobe J1 hat eine
+   eigene Vorgeschichte. Sie übernimmt keine Figur aus deinem Regal.
+2. Wähle Episode 1, Jona und den Schnitt unmittelbar vor C6c um 7:21 Uhr.
+   Hannah hat ihre Frage gestellt. Elisabeth hat noch nicht um das Telefon gebeten.
+3. Bestätige den nächsten Schritt. Die Bitte erscheint in Jonas Rückblick.
+   Wiederhole den Rückblick oder lade den Zweig nach einem Serverneustart.
+   Die Bitte bleibt einmalig und die Uhr steht weiter bei 7:21 Uhr.
+4. Starte erneut am Ausgangsschnitt. Die neue Kopie beginnt vor der Bitte.
+   Der erste Zweig bleibt erhalten. In Hannahs Perspektive ist der Empfang
+   der leisen Bitte unbelegt. Verwerfe nur Zweige, die du nicht mehr brauchst.
+
+Die späteren Episoden zeigen, welche Vorgeschichte noch fehlt. Der Test
+endet vor der freien Antwort. Details stehen in [ADR 0008](docs/adr/0008-journal-und-testzweige.md).
 
 ## Orientierung
 

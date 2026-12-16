@@ -1,8 +1,9 @@
 # Prüfplan für Speichern und freies Spiel
 
 **Stand 16. Dezember 2026.** Der [Hauptplan](spielarchitektur.md) legt die
-Bauabschnitte fest. Zwei am 13. Dezember genehmigte Prüfungen sind noch
-offen. Die lokale Oberfläche der Stufe A ersetzt keinen der Nachweise.
+Bauabschnitte fest. Von den beiden am 13. Dezember genehmigten Prüfungen
+ist die Modellevaluation offen. Für die Speicherung bis zum Prolog liegt
+eine gesonderte Freigabe vor, siehe [ADR 0007](adr/0007-regal.md).
 Die Prüffreigaben umfassen weder den Bau von B oder C noch externe
 Modellaufrufe, Migrationen oder Änderungen laufender Spielstände.
 Alle folgenden Szenen sind hypothetische Prüffälle außerhalb des Kanons.
@@ -37,10 +38,38 @@ Quelle auffallen. Beim kleinsten Gegenbeispiel die Abweichung dokumentieren
 und den Vertrag überprüfen. Prüfprotokoll, geänderte Dateien und Ergebnisse
 der Projektprüfungen zurückgeben. Auch bei Erfolg endet der Testauftrag hier.
 
-**Für B noch zu entscheiden** sind Zeitauflösung, Reihenfolge gleichzeitiger
-Schritte, Werkversion und Ablage zusätzlicher Daten außerhalb des Schemas.
-Die Spielminute ist eine Testannahme. Später am [Jona-Beispiel](jona-datenmodell.md)
-die Schnitte unmittelbar vor und nach Elisabeths Bitte unterscheiden.
+**Prüfprotokoll vom 16. Dezember 2026.** Alle sechs Fälle in
+[`tests/test_storage_probe.py`](../tests/test_storage_probe.py) bestanden.
+Durchlauf und Laden mit offener Reaktion ergaben jeweils denselben Zustand
+in allen genannten Vergleichsfeldern. Zwei Zusagen führten zu einem Aufbruch.
+Bei einem Empfang blieben die Mittel frei, auch bei Wiederholung mit gleicher
+oder neuer Auftrags-ID. Die zweite Zusage um 18:01 kam zu spät. Eine fremde
+Ausgangsversion stoppte vor der ersten Anwendung. Ein unbelegter Empfang
+und widersprüchliche Ereignisse gleicher ID wurden abgewiesen.
+Die Probe prüft einen synthetischen Ablauf im Speicher, keine Absturzsicherheit.
+
+**Abnahme des Regals am 16. Dezember 2026.** Zwei getrennte Python-Prozesse
+verwendeten dieselbe temporäre SQLite-Datei über die FastAPI-Testschnittstelle.
+Nach Ende des ersten Prozesses lud der zweite dieselbe Kennung, denselben
+Titel, den vollständigen Bogen und denselben Prolog. Die [App-Tests](../tests/test_prototype.py)
+prüfen zusätzlich den Wechsel der Werkfassung, parallele Wiederholungen und
+beschädigte Daten. Bei einer fehlenden Werkfassung oder einem beschädigten
+Einstieg hält die App das Laden und das Anlegen neuer Geschichten an.
+Vor einem Reparaturversuch die Datenbank bei beendetem Server sichern.
+
+**Journal und Autorentest vom 16. Dezember 2026.** Die
+[Journaltests](../tests/test_journal.py) und [Zweigtests](../tests/test_branches.py)
+prüfen unter anderem Wiederaufnahme, konkurrierende Aufträge und getrennte
+Perspektiven. Der Browserdurchlauf mit temporärer Datenbank zeigte vor C6c
+Hannahs Frage und nach dem Bestätigen zusätzlich Elisabeths Bitte.
+Ausblenden und Wiederholen änderten den Stand nicht. Der Neustart am
+Ausgangsschnitt ergab zwei getrennte Zweige vor und nach der Bitte.
+Die Abnahme gilt für die acht Belege der Chatprobe. Freie Antworten,
+beliebige Zwischenzeiten und spätere Episoden sind weiterhin offen.
+
+**Für weitere Spielzüge noch zu entscheiden** sind Zeitauflösung und
+Konkurrenz gleichzeitiger Handlungen sowie die Ablage künftiger Plandaten
+außerhalb des Schemas. Die Spielminute ist eine Testannahme.
 Widersprüchliche Wirkungen unter derselben Ereignis-ID müssen das Laden
 stoppen. Eine nachgeholte Erzählung darf keinen zweiten Aufbruch auslösen.
 

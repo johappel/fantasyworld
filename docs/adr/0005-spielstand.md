@@ -2,7 +2,7 @@
 
 **Entwurf vom 13. Dezember 2026 für Stufe B der [App](../spielarchitektur.md).**
 Grundlage sind die [Schutzentscheidungen](../entscheidungsspielraum.md).
-Die Speicherprüfung steht aus. Schemaänderungen und Migration erfordern
+Die [isolierte Probe](../pruefplan.md) ist bestanden. Schemaänderungen und Migration erfordern
 eine gesonderte Entscheidung.
 
 ## Welche Quelle entscheidet?

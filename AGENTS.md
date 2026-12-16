@@ -1,6 +1,6 @@
 # AGENTS.md: Endlose Geschichtenwelt (fantasyworld)
 
-**Projektphase: Lokale Bibliothek, Stufe A.** Einzige App ist `server.prototype:app`.
+**Projektphase: Lokale Bibliothek, Stufe B mit Journal und J1-Testzweigen.** Einzige App ist `server.prototype:app`.
 Bis zum ausdrücklichen Auftrag des Projektverantwortlichen keinen weiteren Prototyp bauen
 und keine einzelnen Spielreaktionen nachprogrammieren. Auch ein positiver Architekturreview
 ist keine Baufreigabe. Bereits laufende Spielstände bleiben unberührt.
@@ -59,7 +59,7 @@ server/          FastAPI: JSON-API und Auslieferung von web/
 web/             Oberfläche in HTML, CSS, JavaScript (kein Build-Schritt)
 tests/           pytest (lokale App und Kanon) und Beispielprüfung
 ```
-Technik und Gründe: `docs/adr/0006-lokale-bibliothek.md`. Start und Tests: `README.md`.
+Technik und Gründe: ADR 0006 bis 0008 in `docs/adr/`. Start und Tests: `README.md`.
 Passe die Struktur nur per Entscheidungseintrag (ADR) in `docs/adr/` an.
 
 ## Arbeitsweise
