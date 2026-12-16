@@ -6,7 +6,7 @@ den Auftrag an den [Basisautor](basisautor.md). Bestehende Spielstände
 steigen beim Laden an ihrer gespeicherten Stelle wieder ein.
 
 **Reihenfolge**  
-Welt auswählen → Charakter gestalten → Angaben prüfen → individuellen Seed
+Basiswerk auswählen oder vorbereiten → Figur wählen oder ergänzen → Angaben prüfen → individuellen Seed
 vorbereiten → Prolog erleben → frei handeln oder zuhören.
 
 ## S1 · Die Geschichte auswählen
@@ -39,8 +39,8 @@ Sie vermittelt der Spielfigur weder besonderes Wissen noch Erinnerungen.
 ## S2 · Wer ist das „Du“?
 
 Das „Du“ im Prolog bezeichnet die gewählte Spielfigur. Der Spieler kann
-sie selbst gestalten, eine zur Welt passende Figur übernehmen oder einen
-Vorschlag erzeugen lassen. Alle drei Wege führen zum selben bearbeitbaren
+eine Ensemblefigur übernehmen, eine eigene Figur gestalten, einen Vorschlag
+nach Vorgaben anfordern oder sich überraschen lassen. Alle vier Wege führen zum
 Charakterbogen. Eine reale Biografie ist an keiner Stelle erforderlich.
 
 | Bereich | Auswahl und Wirkung |
@@ -63,7 +63,12 @@ Orientierung anbieten. Anzahl und Punktebudget für Fähigkeiten bleiben
 offen. Ein Fähigkeitsschwerpunkt ist keine Erfolgsgarantie. Auch ungeübte
 Figuren dürfen etwas versuchen, Hilfe suchen oder dazulernen.
 
-## S3 · Vor dem Autorenauftrag
+Bei Übernahme zeigt der Bogen, welche Fakten andere Figuren oder Ereignisse
+bereits voraussetzen. Widersprechende Änderungen brauchen eine ausdrücklich
+gewählte, neu geprüfte Variante. Ein eigener Neuzugang lässt das Ensemble
+einschließlich Jona bestehen. Details im [Zielbild](spielarchitektur.md).
+
+## S3 · Vor der persönlichen Anpassung
 
 Die Zusammenfassung zeigt Welt, Figur, Erzählprofil und Grenzen. Bei
 persönlichen Angaben unterscheidet die App drei Zustände.
@@ -87,12 +92,12 @@ können persönlich sein. Nur ausdrücklich freigegebene, erforderliche Angaben
 übermitteln. Bei Ablehnung bleibt der Entwurf bearbeitbar. Falls keine
 lokale Vorbereitung verfügbar ist, erklärt die App diese Grenze.
 
-## S4 · Aus dem Weltentwurf wird ein individueller Seed
+## S4 · Aus dem Basiswerk wird ein individueller Seed
 
-Der Basisautor erhält die gewählte Weltfassung samt internem Hintergrund,
-den bestätigten Charakterbogen und die freigegebenen Vorgaben. Die bisherigen
-Herkunftsvorschläge aus Szene 1 stammen künftig aus dem Weltentwurf. Damit
-muss der individuelle Seed vor der Charakterwahl noch nicht existieren.
+Die Initialisierung bindet die gewählte Werkfassung, den bestätigten
+Charakterbogen und die freigegebenen Vorgaben. Sie prüft nur betroffene
+Abhängigkeiten erneut. Die gewählte Figur erhält ab der Übernahme keine
+automatisch ausgeführten Referenzentscheidungen mehr.
 
 | Ergebnis | Was vor dem Start geprüft wird |
 | --- | --- |
@@ -131,7 +136,7 @@ weiter zuhören. Eine Lesepause verbraucht keine Spielzeit. Die
 | Fall | Beobachtbares Ergebnis |
 | --- | --- |
 | S1 · Vorschau ohne Figur | Ein Leser kann Zeit, Ort und Unstimmigkeit nennen. Ursache und spätere Auflösung bleiben verborgen. |
-| S2 · Drei Einstiegswege | Eigene, vorgefertigte und vorgeschlagene Figur sind vor dem Start änderbar. Eine offene Herkunft bleibt offen (A1, A3, A82). |
+| S2 · Vier Einstiegswege | Übernahme, eigene Figur, gezielter Vorschlag und Überraschung zeigen vor dem Start feste und freie Angaben. Eine offene Herkunft bleibt offen (A1, A3, A82). |
 | S3 · Weltwechsel und Abbruch | Unpassende Fähigkeiten sind markiert. Ohne Freigabe gehen keine Angaben an einen externen Anbieter. |
 | S4 · Gleiche Buchhandlung, zwei Figuren | Ein Restaurator erkennt eine alte Kartensignatur. Eine Busfahrerin kennt die frühere Haltestelle in der Gasse. Beide Zugänge führen zum selben Grundgeheimnis. Keine Figur erbt das Wissen der anderen (A2, A22). |
 | S4 · Keine Romantik | Die Staffel bietet tiefe Freundschaft und einen erreichbaren Showdown ohne romantische Voraussetzung (A5, A6). |

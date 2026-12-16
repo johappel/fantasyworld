@@ -6,7 +6,12 @@ weder die Beispielkanons noch den [dritten Prototyp](adr/0004-freie-handlungen.m
 Maßgeblich für die Prüfung sind insbesondere A29, A36, A75 und A97–A102
 aus der [Beispielsitzung](beispielsitzung.md).
 
-## Fünf Rollen und ihre Grenzen
+## Fünf Rollen der Papierprobe und ihre Grenzen
+
+Im [Zielbild](spielarchitektur.md) verteilt sich Planung auf Basisautor,
+Figurenautor und dramaturgische Prüfung. Die verbindliche Kanonprüfung
+bleibt außerhalb der Modellentscheidung. Der private Ideenspeicher ist
+keine Eingabequelle dieser Rollen ohne eine gezielte Auswahl.
 
 Die Kanonlogik stellt vor jeder Anfrage einen eigenen Ausschnitt zusammen.
 Auch Gesprächsverlauf, Zusammenfassungen und Fehlermeldungen unterliegen

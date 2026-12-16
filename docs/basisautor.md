@@ -1,26 +1,26 @@
 # Der Basisautor und die erste Staffel
 
 Arbeitsplan vom 16. Dezember 2026 zum [Spielerlebnis-Review](spielerlebnis-review.md).
-Der [Spielstart](spielstart.md) liefert Weltentwurf, bestätigten Charakterbogen
-und Erzählprofil für den Autorenauftrag. Der Seed ist das geprüfte Ergebnis
-der Vorbereitung. [Bruchwacht](bruchwacht.md) ist eine hypothetische Papierprobe
+Der Basisautor entwirft vor der Figurenwahl das [wiederverwendbare Werk](spielarchitektur.md)
+mit Ensemble, Referenzverlauf und möglichen Abschlüssen. Der [Spielstart](spielstart.md)
+passt es an die gewählte Perspektive an. [Bruchwacht](bruchwacht.md) ist eine hypothetische Papierprobe
 mit fünf Episoden, damit beide Verläufe vollständig lesbar bleiben.
 
 ## Aufgaben und Abnahme
 
-| Aufgabe | Abhängigkeit | Ergebnis und Prüfkriterium | Stand |
-| --- | --- | --- | --- |
-| BA1 Autorenauftrag | Review | Weltidee, Rollen, Grenzen und Lieferumfang sind ohne Chat verständlich. | Unten ausgearbeitet |
-| BA2 Staffel | BA1 | Jede Episode hat eine eigene Frage. Ohne Spieler führt eine Entscheidung zur nächsten. | Papierfassung in Bruchwacht |
-| BA3 Freie Eingriffe | BA2 | Fünf Spielweisen, darunter eine frühe Lösung mit konkreten entfallenden Szenen. | Auf Papier geprüft |
-| BA4 Beziehung und Fortsetzung | BA2–3 | Zwei Wiedersehen und zwei Staffelanfänge lassen frühere Entscheidungen erkennen. | Auf Papier ausgearbeitet |
-| BA5 Leseprobe | BA2–4 | Sind Spannung, persönliche Bedeutung und eine Aussicht auf größere Abenteuer spürbar? | Bruchwacht abgelehnt. Neue Leseprobe offen |
-| BA5a Staffelbögen | BA5 | Drei mögliche Staffeln mit gemeinsamer Bedrohung, je einem entscheidenden Konflikt und einer tieferen Enthüllung skizzieren. | Erste Skizze unten, Bewertung offen |
-| BA5b Neue Eröffnung | BA5a, Spielstart S1–S4 | Zwei Prologe zur selben Welt mit verschiedenen Figuren gemäß S5 vergleichen. | Spezifiziert, Leseprobe offen |
-| BA5c Gefährten und Beziehungen | BA5a | Besetzung, Altersprofil und mögliche Beziehungen planen. Eine enge Freundschaft und eine mögliche Paarbildung zwischen Gefährten über zwei Staffeln prüfen. | Vorgaben unten, Besetzung offen |
-| BA6 Lokales Modell | BA3–4 | Getrennte Ergebnisse für Stimme, Wissen, Absichtsdeutung und Neuplanung samt Aufwand. | Messung offen |
-| BA7 Speicherprüfung | Paket H, unabhängig von BA5–6 | Unterbrechung und Laden verändern keine Zusage, Kenntnis oder Frist. | Separat offen |
-| BA8 Freies Spiel | Auswertung BA5–7 | Prüfen, ob ein Spieler ohne Antwortvorgaben eigene Ziele verfolgt und zurückkehren möchte. | Gesonderte Baufreigabe erforderlich |
+| Aufgabe                        | Abhängigkeit                  | Ergebnis und Prüfkriterium                                                                                                                                  | Stand                                      |
+| ------------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| BA1 Autorenauftrag             | Review                        | Weltidee, Rollen, Grenzen und Lieferumfang sind ohne Chat verständlich.                                                                                     | Unten ausgearbeitet                        |
+| BA2 Staffel                    | BA1                           | Jede Episode hat eine eigene Frage. Ohne Spieler führt eine Entscheidung zur nächsten.                                                                      | Papierfassung in Bruchwacht                |
+| BA3 Freie Eingriffe            | BA2                           | Fünf Spielweisen, darunter eine frühe Lösung mit konkreten entfallenden Szenen.                                                                             | Auf Papier geprüft                         |
+| BA4 Beziehung und Fortsetzung  | BA2–3                         | Zwei Wiedersehen und zwei Staffelanfänge lassen frühere Entscheidungen erkennen.                                                                            | Auf Papier ausgearbeitet                   |
+| BA5 Leseprobe                  | BA2–4                         | Sind Spannung, persönliche Bedeutung und eine Aussicht auf größere Abenteuer spürbar?                                                                       | Bruchwacht abgelehnt. Neue Leseprobe offen |
+| BA5a Staffelbögen              | BA5                           | Drei mögliche Staffeln mit gemeinsamer Bedrohung, je einem entscheidenden Konflikt und einer tieferen Enthüllung skizzieren.                                | Erste Skizze unten, Bewertung offen        |
+| BA5b Neue Eröffnung            | BA5a, Spielstart S1–S4        | Zwei Prologe zur selben Welt mit verschiedenen Figuren gemäß S5 vergleichen.                                                                                | Spezifiziert, Leseprobe offen              |
+| BA5c Gefährten und Beziehungen | BA5a                          | Besetzung, Altersprofil und mögliche Beziehungen planen. Eine enge Freundschaft und eine mögliche Paarbildung zwischen Gefährten über zwei Staffeln prüfen. | Vorgaben unten, Besetzung offen            |
+| BA6 Lokales Modell             | BA3–4                         | Getrennte Ergebnisse für Stimme, Wissen, Absichtsdeutung und Neuplanung samt Aufwand.                                                                       | Messung offen                              |
+| BA7 Speicherprüfung            | Paket H, unabhängig von BA5–6 | Unterbrechung und Laden verändern keine Zusage, Kenntnis oder Frist.                                                                                        | Separat offen                              |
+| BA8 Freies Spiel               | Auswertung BA5–7              | Prüfen, ob ein Spieler ohne Antwortvorgaben eigene Ziele verfolgt und zurückkehren möchte.                                                                  | Gesonderte Baufreigabe erforderlich        |
 
 BA1–4 sind Konzeptarbeit. Die Abnahme durch Leser und die technische
 Eignung eines Modells lassen sich daraus nicht ableiten.
@@ -137,6 +137,10 @@ Inhaltsgrenzen und Umfang. Kennzeichne eigene Ergänzungen als Entwurf.
 Lass der Spielfigur ihre Vergangenheit, Gefühle und Entscheidungen offen,
 soweit sie der Spieler nicht selbst festgelegt hat.
 
+0. **Entwirf den Schluss und das Ensemble.** Lege die zentrale Frage,
+   erreichbare Auflösungen und ihre Folgen für den Alltag fest. Bereite für
+   jede Figur ihre eigene Sicht, einen Einstieg und autonome Vorhaben vor.
+   Prüfe auch einen Verlauf ohne die spätere Wunschfigur des Spielers.
 1. **Schreibe zuerst die Geschichte ohne Eingriff.** Gib jeder Episode eine
    Frage, eine Szene, eine Entscheidung einer Figur und eine sichtbare Folge.
    Löse mindestens ein frühes Versprechen spät ein. Lass Platz für Ruhe.

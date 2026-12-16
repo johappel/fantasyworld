@@ -7,17 +7,31 @@ und die Auswertung der drei Prototypen. Das [Schema](../canon/schema/kanon.schem
 bleibt für bestehende Daten verbindlich. Die folgenden Begriffe beschreiben
 Verantwortlichkeiten. Noch ist offen, welche davon neue Datenstrukturen brauchen.
 
+## Zielbild und nächster Bauabschnitt
+
+Der [Architekturabschluss für die App](spielarchitektur.md) führt die
+Entscheidungen vom 16. Dezember zusammen. Er präzisiert ältere Entwürfe
+zu Seed, Rollen und Fortsetzung. Dort stehen auch die Grenzen der ersten
+App-Fassung und ihre Abnahmekriterien.
+
+Die [Developeransicht](developeransicht.md) verknüpft jeden Spielzug mit
+Datenstand, Prüfungen, Modellaufrufen, Verbrauch und Kosten. Sie ist ab
+dem ersten Bauabschnitt eingeplant.
+
 ## Spielstart
 
 Die [Spezifikation für den Spielstart](spielstart.md) trennt den wiederverwendbaren
-Weltentwurf vom individuellen Seed. Erst nach Auswahl der Welt und Bestätigung
-des Charakterbogens beginnt die persönliche Staffelplanung. Der Prolog folgt
-der geprüften Ausgangslage.
+Werkbestand von der individuellen Spielinstanz. Ensemble, erste Staffel
+und mögliche Abschlüsse liegen vor der Figurenwahl vor. Nach Bestätigung
+werden die betroffenen Pläne angepasst und die Ausgangslage geprüft.
+
+Für [Jona und die Buchhandlung](jona-spieltest.md) sind die Pflichtangaben,
+die vollständige Autorenansicht und der freie Testeinstieg mit Rückblick festgelegt.
 
 ## Modellbetrieb
 
-**Variante zur Prüfung.** Ein stärkeres Cloudmodell entwirft einmalig den
-ersten Seed aus Weltentwurf, freigegebenen Figurenangaben und Erzählprofil. Vor Spielbeginn
+**Variante zur Prüfung.** Ein stärkeres Cloudmodell entwirft einmalig das
+Basiswerk. Die persönliche Anpassung soll lokal möglich sein. Vor Spielbeginn
 werden Ausgangsfakten, Referenzverlauf und Alternativen getrennt geprüft
 und versioniert. Die Cloud hat keinen direkten Schreibzugriff auf den Kanon.
 Laden und Weiterspielen benötigen nach Übernahme des Seeds keinen Cloudzugriff.
@@ -65,12 +79,14 @@ die Beschränkung auf Alibaba für Next prüfen. Kein stiller Modellwechsel.
 | Ebene | Vorbereitet | Individuell veränderlich |
 | --- | --- | --- |
 | Welt und ewiger Bogen | Naturgesetze, Ausgangslage, große Kräfte | Machtverhältnisse und dauerhafte Spuren |
+| Geschichte | Zentrale Frage, mögliche Schlüsse und Epilog | Dauer, Zahl der Staffeln, tatsächliches Ergebnis und Anschluss |
 | Staffel | Grundkonflikt, mögliche Enden, Abhängigkeiten über Episoden hinweg | Bündnisse, Rollen, erreichbare Enden |
 | Episode | Dramatische Frage, Verlauf ohne Eingriff, Fristen, Wendepunkte | Ursachenketten, Verlauf, Verluste und Auflösung |
 | Persönliche Geschichte | Ausgangsbeziehungen und Interessen | Wissen, Vertrauen, Versprechen, selbst gewählte Vorhaben |
 | Szene | Aktuelle Lage und wahrnehmbare Anlässe | Gespräch, freie Absicht, Reaktion und unmittelbare Folge |
 
-Der Seed bezeichnet hier das einmal erzeugte, versionierte Ausgangsmaterial.
+Der Seed bezeichnet die geprüfte Ausgangslage einer Instanz mit Verweis
+auf die genaue Werkfassung, Figurenwahl und bestätigte Ergänzungen.
 Bewahre es zusammen mit seiner Kennung auf. Eine Zufallszahl allein genügt
 nicht, um generierte Texte oder Pläne zuverlässig wiederherzustellen.
 
@@ -168,7 +184,11 @@ auf den Chatverlauf verständlich sein.
 > **Rückgabe** Ergebnis mit Belegstellen, Gegenbeispiel, offenen Fragen und betroffenen Nachbarpaketen.
 > **Abnahme** Konkreter Prüffall und erwartetes beobachtbares Ergebnis.
 
-## Vor der Freigabe nachweisen
+## Nachweise für den Spielbetrieb
+
+Die folgende Liste gilt für den vollständigen Spielbetrieb. Der
+[gestufte Bauvorschlag](spielarchitektur.md) trennt davon die frühere
+Erprobung der lokalen Oberfläche. Eine Zustimmung dazu steht aus.
 
 - [x] Die [Papierprobe](architektur-papierprobe.md) enthält für jeden Pfad Ursache, Wissensträger, Zeitpunkt,
   Änderung, ausgeschlossene Zukunft und sichtbare Folge bis ins Finale.
