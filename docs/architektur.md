@@ -7,10 +7,17 @@ und die Auswertung der drei Prototypen. Das [Schema](../canon/schema/kanon.schem
 bleibt für bestehende Daten verbindlich. Die folgenden Begriffe beschreiben
 Verantwortlichkeiten. Noch ist offen, welche davon neue Datenstrukturen brauchen.
 
+## Spielstart
+
+Die [Spezifikation für den Spielstart](spielstart.md) trennt den wiederverwendbaren
+Weltentwurf vom individuellen Seed. Erst nach Auswahl der Welt und Bestätigung
+des Charakterbogens beginnt die persönliche Staffelplanung. Der Prolog folgt
+der geprüften Ausgangslage.
+
 ## Modellbetrieb
 
 **Variante zur Prüfung.** Ein stärkeres Cloudmodell entwirft einmalig den
-ersten Seed aus einer freigegebenen Weltbeschreibung. Vor Spielbeginn
+ersten Seed aus Weltentwurf, freigegebenen Figurenangaben und Erzählprofil. Vor Spielbeginn
 werden Ausgangsfakten, Referenzverlauf und Alternativen getrennt geprüft
 und versioniert. Die Cloud hat keinen direkten Schreibzugriff auf den Kanon.
 Laden und Weiterspielen benötigen nach Übernahme des Seeds keinen Cloudzugriff.
@@ -180,5 +187,7 @@ auf den Chatverlauf verständlich sein.
 - [ ] Der Projektverantwortliche hat die Architekturentscheidungen, verbleibende
   Risiken und einen begrenzten Auftrag mit Erfolgskriterien ausdrücklich freigegeben.
 
-**Nächster Schritt.** Die [beiden freigegebenen Prüfungen](architektur-review.md)
-auswerten. Die offenen Nachweise bleiben bis zur jeweiligen Prüfung sichtbar.
+**Fortsetzung am 16. Dezember.** Aus dem [Spielerlebnis-Review](spielerlebnis-review.md)
+folgt der [Arbeitsplan für den Basisautor](basisautor.md). Die Papierstaffel
+liefert Vergleichsmaterial für die lokale Modellevaluation. Die beiden
+[technischen Prüfungen](architektur-review.md) bleiben offen.
