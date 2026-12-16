@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Mein Bücherregal · Geschichtenwelt</title>
+  <link rel="stylesheet" href="/prototype.css">
+  <script defer src="/prototype.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap topbar">
+      <button class="brand" data-page="shelf" aria-label="Geschichtenwelt – zum Bücherregal">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 12Q10 7 2 9v17q8-2 14 3 6-5 14-3V9q-8-2-14 3v17"/>
+          <path d="M16 2q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4Z" fill="currentColor"/>
+        </svg>
+        <span>Geschichtenwelt</span>
+      </button>
+      <nav class="tabs" aria-label="Ansicht wechseln">
+        <button data-page="shelf" aria-current="page">Spieler</button>
+        <button data-page="author">Autor</button>
+        <button data-page="developer">Developer</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="app" tabindex="-1">
+    <noscript>Bitte aktiviere JavaScript, um die Geschichtenwelt zu öffnen.</noscript>
+  </main>
+  <footer class="wrap">Lokale Beispieldaten · Deine Geschichten bleiben bis zum Ende des Serverlaufs verfügbar.</footer>
+</body>
+</html>

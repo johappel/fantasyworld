@@ -1,7 +1,8 @@
 # Architektur vor dem nächsten Prototyp
 
-**Stand: Offline-Test und lokale Modellevaluation freigegeben.** Ein neuer
-Spielprototyp ist weiterhin nicht beauftragt. Grundlage sind
+**Stand 16. Dezember 2026.** Der erste App-Prototyp umfasst
+[Stufe A](spielarchitektur.md#8--bauentscheidung-und-abnahme).
+Offline-Speichertest und lokale Modellevaluation bleiben offen. Grundlage sind
 [Idee](idee.md), [Beispielsitzung](beispielsitzung.md), [Weltmodell](weltmodell.md)
 und die Auswertung der drei Prototypen. Das [Schema](../canon/schema/kanon.schema.json)
 bleibt für bestehende Daten verbindlich. Die folgenden Begriffe beschreiben
@@ -188,7 +189,7 @@ auf den Chatverlauf verständlich sein.
 
 Die folgende Liste gilt für den vollständigen Spielbetrieb. Der
 [gestufte Bauvorschlag](spielarchitektur.md) trennt davon die frühere
-Erprobung der lokalen Oberfläche. Eine Zustimmung dazu steht aus.
+Erprobung der lokalen Oberfläche. Der Bauauftrag umfasst diese erste Stufe.
 
 - [x] Die [Papierprobe](architektur-papierprobe.md) enthält für jeden Pfad Ursache, Wissensträger, Zeitpunkt,
   Änderung, ausgeschlossene Zukunft und sichtbare Folge bis ins Finale.

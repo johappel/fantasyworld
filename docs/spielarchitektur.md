@@ -1,8 +1,8 @@
 # Vom Basiswerk zur persönlichen Geschichtenwelt
 
 Facharchitektur vom 16. Dezember 2026 für den [Arbeitsplan](architektur.md).
-Sie bündelt die vereinbarte Richtung. Vorgeschlagene Voreinstellungen und
-der Bauumfang am Ende stehen zur Freigabe. Die App ist noch nicht umgesetzt.
+Sie bündelt die vereinbarte Richtung. Der erste Bauauftrag umfasst die
+[lokale Oberfläche](../README.md#lokale-bibliothek--erster-app-prototyp) aus Stufe A.
 
 **Eine Welt kann fortbestehen, auch wenn ihre Geschichten enden.** Der
 Basisautor entwirft ein Werk, das ohne menschlichen Eingriff einen schlüssigen
@@ -216,11 +216,11 @@ Keine Migration, kein Zugriff auf laufende Spielstände, keine externe
 | C · Freies Spiel | Lokales Modell hinter derselben Rollentrennung, eigene Kontakte, Absprachen, Zeitfortschreibung und Neuplanung. | Unerwarteter Eingriff, Verweigerung, Zuhören und Zeitsprung ohne Stichwortreaktionen. Keine vorweggenommene Zusage, keine Wissensübertragung ohne Quelle. |
 | D · Abschluss und Neustart | Epilog, Archiv, manuelle und optionale automatische Ideen, Anschlussauftrag. | Frühe Lösung bleibt gültig. Notiz überlebt Neustart, Löschen verändert die Chronik nicht. Eine Alternative verändert ihre Herkunft nicht. |
 
-**Vor A** braucht es den ausdrücklichen Bauauftrag. Oberfläche und
-Beispieldaten lassen sich unabhängig vom endgültigen Modell erproben.
-Das ist eine vorgeschlagene Änderung der Reihenfolge aus
-[Review H](architektur-review.md), keine stillschweigende Freigabe.
-Die zwei schon genehmigten Prüfungen bleiben offen.
+**Stufe A** nutzt FastAPI und die bisherige Webtechnik ohne Build-Schritt.
+Ein eigener Einstiegspunkt trennt die App von der Spielstandsauswahl und
+Modellinitialisierung in `server/app.py`. Das Regal lebt im Arbeitsspeicher
+eines lokalen Serverprozesses. Die beiden Prüfungen aus
+[Review H](architektur-review.md) bleiben offen.
 
 **Vor B** den isolierten Speichertest aus H durchführen und das Ergebnis
 festhalten. Speicherung benötigt eine Entscheidung zu exakter Spielzeit,
