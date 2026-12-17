@@ -74,6 +74,11 @@ UNINTRODUCED = {"emil": "Junge mit dem Stadtplan", "hesse": "Frau in der Bäcker
 INTRODUCTIONS = {"emil": "junge-plan", "hesse": "baeckerei-person", "elisabeth": "laden-person"}
 THRESHOLD_TEXT = "An der Innenseite der Schwelle steht die Rückkehrfrist: Samstag, 18 Uhr."
 OPENING_PLACES = {"jona": "wohnung", "hannah": "notenplatz", "custom": "gasse"}
+OPENING_MESSAGES = {
+    "jona": {
+        "hannah": "Hannah schreibt wegen „Anker in der Zeit“ und fragt, ob du das schwarze Kabel noch hast.",
+    },
+}
 REPLIES = {
     "acknowledge": "Ich habe dich gehört.",
     "decline": "Darauf lasse ich mich nicht ein.",
@@ -108,11 +113,12 @@ class Intent(BaseModel):
     ]
     target: str | None = None
     utterance: str | None = None
+    speech_form: Literal["direct", "indirect"] | None = None
     quantity: int | None = Field(default=None, ge=1, le=43200)
     unit: Literal["minutes", "hours", "days", "weeks"] | None = None
     contact_name: str | None = Field(default=None, max_length=80)
     question: str | None = None
-    channel: Literal["here", "phone"] | None = None
+    channel: Literal["here", "phone", "message"] | None = None
     purpose: Literal["meet_here", "contact_here", "contact_phone"] | None = None
     attempt_mode: Literal["sound", "sketch", "gesture"] | None = None
 
@@ -165,6 +171,10 @@ def channels(state: dict, role: str) -> dict:
     return available
 
 
+def message_senders(role: str) -> dict:
+    return {target: PEOPLE[target] for target in OPENING_MESSAGES.get(role, {})}
+
+
 def time_label(role: str, minute: int) -> str:
     if role == "jona":
         days, offset = divmod(6 * 60 + 42 + minute, 1440)
@@ -214,6 +224,7 @@ def view(variant: Variant, current: dict | None, result: dict | None = None) -> 
         "scene": PLACES[state["place"]],
         "visible_figures": named(visible(state, role)),
         "available_contacts": named(channels(state, role)),
+        "message_contacts": named(message_senders(role)),
         "elapsed_minutes": state["minute"], "time_label": time_label(role, state["minute"]),
         "chronicle": chronicle,
     }
@@ -254,6 +265,10 @@ def context(variant: Variant, state: dict) -> dict:
         "visible_figures": named(visible(state, role)),
         "places": named(places),
         "contacts": named(available),
+        "message_threads": [
+            {"id": target, "name": PEOPLE[target], "opening_message": summary}
+            for target, summary in OPENING_MESSAGES.get(role, {}).items()
+        ],
         "open_proposal": {
             "target": proposal["observable_target"],
             "recipient": proposal["recipient"],
@@ -274,11 +289,12 @@ def speaker_label(variant: Variant, target: str, remote: bool) -> str:
     return "die anrufende Person" if remote else "die Person vor dir"
 
 
-def figure_context(variant: Variant, state: dict, target: str, remote: bool, intent: Intent) -> dict:
+def figure_context(variant: Variant, state: dict, target: str, intent: Intent) -> dict:
     own = state["knowledge"].get(target, [])
+    remote = intent.channel in {"phone", "message"}
     return {
         "figure": PEOPLE.get(target) or state["contacts"][target]["name"],
-        "scene": "Telefon" if remote else PLACES[state["place"]],
+        "scene": {"phone": "Telefon", "message": "Schriftliche Nachricht"}.get(intent.channel, PLACES[state["place"]]),
         "received": True,
         "source_facts": FIGURE_SOURCES.get(target, []),
         "available_lines": FIGURE_LINES.get(target, []),
@@ -347,20 +363,25 @@ def contact(variant: Variant, state: dict, intent: Intent, turn: Turn) -> tuple[
 
 def converse(variant: Variant, state: dict, intent: Intent, text: str) -> tuple[dict, int]:
     role = variant.character.role
-    local = visible(state, role)
-    phones = channels(state, variant.character.role)
-    remote = intent.channel == "phone"
-    if intent.target not in (phones if remote else local):
-        return clarify("Wen sprichst du an? Die Person muss hier sein oder über einen bekannten Kontakt erreichbar sein."), 0
+    written = intent.channel == "message"
+    remote = intent.channel in {"phone", "message"}
+    recipients = {
+        "phone": channels(state, role), "message": message_senders(role),
+    }.get(intent.channel, visible(state, role))
+    if intent.target not in recipients:
+        return clarify("Wen möchtest du erreichen und auf welchem Weg?"), 0
     target = next((key for key, alias in INTRODUCTIONS.items() if alias == intent.target), intent.target)
     spoken = (intent.utterance or "").strip()
     quotes = [next(part for part in match if part) for match in QUOTED.findall(text)]
     if not spoken or spoken not in text or (quotes and not any(spoken in quote for quote in quotes)):
-        return clarify("Was soll dein Gegenüber genau hören? Bitte formuliere die Aussage direkt."), 0
+        return clarify("Was möchtest du deinem Gegenüber genau mitteilen?"), 0
     # Aussagen werden als Aussagen mit Quelle abgelegt. Modellparaphrasen erzeugen kein Wissen.
     response = local_model.react(
-        spoken, {"kind": intent.kind, "utterance": spoken, "purpose": intent.purpose},
-        figure_context(variant, state, target, remote, intent),
+        spoken, {
+            "kind": intent.kind, "utterance": spoken, "purpose": intent.purpose,
+            "speech_form": intent.speech_form or "direct",
+        },
+        figure_context(variant, state, target, intent),
         output_limits={
             "profile": variant.character.profile, "limits": variant.character.limits,
             "romance": variant.character.romance,
@@ -369,10 +390,15 @@ def converse(variant: Variant, state: dict, intent: Intent, text: str) -> tuple[
     if response is None or response.get("response") not in REPLIES:
         raise ModelUnavailable
     choice = response["response"]
-    name = local.get(intent.target) or phones[target]
+    name = recipients[intent.target]
     heard = state["knowledge"].setdefault(target, [])
     speaker = speaker_label(variant, target, remote)
-    heard.append({"speaker": speaker, "utterance": spoken, "minute": state["minute"]})
+    statement = {"speaker": speaker, "utterance": spoken, "minute": state["minute"] + int(written)}
+    if intent.speech_form == "indirect":
+        statement["speech_form"] = "indirect"
+    if written:
+        statement["channel"] = "message"
+    heard.append(statement)
     del heard[:-16]
     relation = state["relationships"].get(target, 0)
     if response.get("tone") == "warm":
@@ -397,12 +423,17 @@ def converse(variant: Variant, state: dict, intent: Intent, text: str) -> tuple[
         if response.get("introduced") is True and target in INTRODUCTIONS and target not in state["introduced"]:
             state["introduced"].append(target)
         statement = {"from": name, "utterance": line}
+        if written:
+            statement["channel"] = "message"
         if statement not in state["player_knowledge"]:
             state["player_knowledge"].append(statement)
             del state["player_knowledge"][:-24]
+    elif written:
+        return {"status": "bestaetigt", "text": f"Du schreibst {name}. Eine Antwort steht noch aus."}, 1
     else:
         line = REPLIES[choice]
-    return {"status": "bestaetigt", "text": f"{name}: „{line}“"}, 1
+    label = f"{name} schreibt" if written else name
+    return {"status": "bestaetigt", "text": f"{label}: „{line}“"}, 1
 
 
 def resolve_proposal(variant: Variant, state: dict, intent: Intent, turn: Turn) -> tuple[dict, int]:
@@ -411,7 +442,9 @@ def resolve_proposal(variant: Variant, state: dict, intent: Intent, turn: Turn) 
         return clarify("Welche offene Absprache möchtest du bestätigen?"), 0
     target = proposal["target"]
     role = variant.character.role
-    available = channels(state, role) if proposal["channel"] == "phone" else local_figures(state, role)
+    available = {
+        "phone": channels(state, role), "message": message_senders(role),
+    }.get(proposal["channel"], local_figures(state, role))
     if target not in available:
         return clarify("Das Gegenüber ist gerade nicht erreichbar. Wie möchtest du die Zusage übermitteln?"), 0
     if proposal["meet_here"] and proposal["place"] != state["place"]:
@@ -424,8 +457,9 @@ def resolve_proposal(variant: Variant, state: dict, intent: Intent, turn: Turn) 
     state["proposal"] = None
     heard = state["knowledge"].setdefault(target, [])
     heard.append({
-        "speaker": speaker_label(variant, target, proposal["channel"] == "phone"),
+        "speaker": speaker_label(variant, target, proposal["channel"] in {"phone", "message"}),
         "confirmed_proposal": proposal["utterance"], "minute": state["minute"],
+        **({"channel": "message"} if proposal["channel"] == "message" else {}),
     })
     del heard[:-16]
     return {"status": "bestaetigt", "text": "Du bestätigst die Absprache."}, 0
@@ -433,6 +467,8 @@ def resolve_proposal(variant: Variant, state: dict, intent: Intent, turn: Turn) 
 
 def act(variant: Variant, state: dict, intent: Intent, turn: Turn) -> tuple[dict, int]:
     kind = intent.kind
+    if kind == "clarify":
+        return clarify(intent.question or "Was genau möchtest du hier versuchen?"), 0
     if kind == "propose_contact":
         return contact(variant, state, intent, turn)
     if kind == "confirm_proposal":
@@ -645,10 +681,21 @@ def delta(before: dict, after: dict) -> list:
 
 
 def append_turn(
-    db, run_id: str, origin: dict, current: dict | None, before: dict, after: dict, turn: Turn, occurrences: list,
+    db, run_id: str, origin: dict, current: dict | None, before: dict, after: dict,
+    turn: Turn, intent: Intent, occurrences: list,
 ) -> dict:
     cause = current["steps"][-1]["event"]["id"] if current else "seed"
     head = current["head"] if current else journal.create(db, run_id, origin, before)["head"]
+    written = intent.channel == "message" or (
+        intent.kind == "confirm_proposal" and (before["proposal"] or {}).get("channel") == "message"
+    )
+    if written:
+        event_id = uuid4().hex
+        sent = journal.append(db, run_id, head, f"@message-sent:{event_id}", {
+            "id": event_id, "minute": before["minute"], "place": before["place"],
+            "causes": [cause], "changes": [],
+        })
+        head, cause = sent["head"], event_id
     for occurrence in occurrences:
         interim = {
             **before, "plan": {**before["plan"], **occurrence["plan"]},
@@ -661,6 +708,13 @@ def append_turn(
         }
         scheduled = journal.append(db, run_id, head, f"@plan:{event_id}", event)
         head, cause, before = scheduled["head"], event_id, scheduled["state"]
+    if written:
+        event_id = uuid4().hex
+        received = journal.append(db, run_id, head, f"@message-delivered:{event_id}", {
+            "id": event_id, "minute": after["minute"], "place": after["place"],
+            "causes": [cause], "changes": delta(before, {**before, "knowledge": after["knowledge"]}),
+        })
+        head, cause, before = received["head"], event_id, received["state"]
     event = {
         "id": uuid4().hex, "minute": after["minute"], "place": after["place"],
         "causes": [cause], "changes": delta(before, after),
@@ -712,7 +766,7 @@ def play_router(library: Library) -> APIRouter:
                 return view(variant, previous[1], previous[0])
             check_head(current, turn.expected_head)
             if result["status"] == "bestaetigt":
-                current = append_turn(db, run_id, origin, current, before, after, turn, occurrences)
+                current = append_turn(db, run_id, origin, current, before, after, turn, intent, occurrences)
             token = result.get("contact_token") or result.get("time_token") or result.get("agreement_token")
             db.execute(
                 "INSERT INTO play_receipts VALUES (?, ?, ?, ?, ?, ?, ?)",

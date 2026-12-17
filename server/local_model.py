@@ -39,10 +39,11 @@ def _optional_text(limit):
 INTENT_SCHEMA = _object_schema({
     "kind": {"type": "string", "enum": list(INTENT_KINDS)},
     "target": _optional_text(120),
-    "channel": {"type": ["string", "null"], "enum": ["here", "phone", None]},
+    "channel": {"type": ["string", "null"], "enum": ["here", "phone", "message", None]},
     "purpose": {"type": ["string", "null"], "enum": ["meet_here", "contact_here", "contact_phone", None]},
     "attempt_mode": {"type": ["string", "null"], "enum": ["sound", "sketch", "gesture", None]},
     "utterance": _optional_text(600),
+    "speech_form": {"type": ["string", "null"], "enum": ["direct", "indirect", None]},
     "quantity": {"type": ["integer", "null"], "minimum": 1, "maximum": 43200},
     "unit": {"type": ["string", "null"], "enum": ["minutes", "hours", "days", "weeks", None]},
     "contact_name": _optional_text(80),
@@ -142,7 +143,7 @@ def _propose(prompt_name, schema, data):
 
 def interpret_intent(action: str, context: dict) -> dict | None:
     """Deutet die Spielereingabe anhand des sichtbaren Ausschnitts."""
-    proposal = _propose("absicht.v2.txt", INTENT_SCHEMA, {"action": action, "context": context})
+    proposal = _propose("absicht.v3.txt", INTENT_SCHEMA, {"action": action, "context": context})
     if proposal and proposal["utterance"] and proposal["utterance"] not in action:
         proposal["utterance"] = None
     return proposal
@@ -162,7 +163,7 @@ def react(action: str, intent: dict, context: dict, *, output_limits: dict | Non
             ]},
         }
         schema = _object_schema(properties)
-    proposal = _propose("figur.v3.txt", schema, {
+    proposal = _propose("figur.v4.txt", schema, {
         "action": action,
         "intent": intent,
         "context": context,
@@ -171,7 +172,7 @@ def react(action: str, intent: dict, context: dict, *, output_limits: dict | Non
         return None
     review = None
     if proposal["dialogue"] and proposal["response"] in ("acknowledge", "open"):
-        review = _propose("dialogpruefung.v2.txt", REVIEW_SCHEMA, {
+        review = _propose("dialogpruefung.v3.txt", REVIEW_SCHEMA, {
             "action": action,
             "context": context,
             "dialogue": proposal["dialogue"],
