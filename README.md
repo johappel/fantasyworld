@@ -27,15 +27,40 @@ speichert die App Bogen, Spielzüge und offene Rückfragen dauerhaft und unversc
 `var/library-v1.sqlite3`. Für eine Sicherung den Server beenden und die Datei
 kopieren. Frühere Varianten aus dem Arbeitsspeicher lassen sich nach einem
 Neustart nicht zurückholen. Autoren- und Developeransicht zeigen
-separate Beispiele. Um sie freizuschalten, setze vor dem Start in derselben
-PowerShell-Sitzung `$env:FANTASY_PREVIEW_CODE` auf einen selbst gewählten
-Testcode aus ASCII-Zeichen und gib ihn in der jeweiligen Ansicht ein. Ohne Konfiguration
-bleiben beide Bereiche gesperrt. Verwende dafür kein bestehendes Passwort.
-Die App braucht keinen Modellschlüssel. Alte Spielstände bleiben unberührt.
+separate Beispiele. Beide Bereiche sind derzeit ohne Code offen. Die
+Autorenansicht kann Geheimnisse der Geschichte verraten. Um sie zu sperren,
+setze vor dem Start in derselben PowerShell-Sitzung `$env:FANTASY_PREVIEW_CODE`
+auf einen selbst gewählten Testcode aus ASCII-Zeichen und gib ihn in der
+jeweiligen Ansicht ein. Verwende dafür kein bestehendes Passwort.
+Die App startet auch ohne Modellschlüssel. Alte Spielstände bleiben unberührt.
 
-### Frei spielen
+### Spielen: Erzählmodus
 
-Für Spielzüge muss Ollama auf diesem Rechner unter `127.0.0.1:11434`
+Jede neu begonnene Geschichte zeigt Erzähltext, drei Vorschläge,
+„Erzähl weiter“ und ein freies Eingabefeld (bis 2.000 Zeichen). Rückfragen gibt
+es dort nicht. Mit Jona werden Prolog und Episode 1 gespielt, Hannah und eigene
+Figuren erzählen offen aus ihrer Startsituation. Früher begonnene Geschichten
+behalten die alte Ansicht. Zum Erzählen braucht die App einen
+Schlüssel von OpenRouter in der Umgebungsvariable `OPENROUTER_API_KEY`.
+**Die App liest keine `.env`-Datei.** Steht der Schlüssel dort, lade ihn vor
+dem Start in dieselbe PowerShell-Sitzung:
+
+```powershell
+$env:OPENROUTER_API_KEY = (Select-String -Path .env -Pattern '^OPENROUTER_API_KEY=(.*)$').Matches[0].Groups[1].Value.Trim().Trim('"')
+.\.venv\Scripts\python.exe -m uvicorn server.prototype:app --host 127.0.0.1 --port 8016
+```
+
+| Variable | Bedeutung |
+| --- | --- |
+| `FANTASY_STORY_MODEL` | Modell, Vorgabe `deepseek/deepseek-v4.1-flash-1214`, erprobt auch `anthropic/claude-haiku-5.5` |
+| `FANTASY_STORY_PROVIDER` | fester Anbieter. Ohne Angabe beim Vorgabemodell `deepinfra/fp8`, sonst freie Wahl durch OpenRouter |
+
+Eingaben, jüngster Verlauf und Angaben aus dem Charakterbogen gehen an
+OpenRouter. Was genau gesendet wird, steht in [ADR 0010](docs/adr/0010-erzaehlmodus.md).
+
+### Ältere Spielstände
+
+Für diese Spielzüge muss Ollama auf diesem Rechner unter `127.0.0.1:11434`
 laufen. Prüfe mit `ollama list`, ob `granite4.2:8b` in der geprüften Fassung
 mit der Kurzkennung `f586c02fdecd` installiert ist. Beim ersten Zug muss
 Ollama das Modell gegebenenfalls in den Speicher laden. Das Regal und die
@@ -55,7 +80,7 @@ beschreibt die Aufgabenteilung zwischen Modell und Spielsteuerung.
 
 ### Einen Testzweig öffnen
 
-1. Öffne mit dem Testcode die Autorenansicht. Die Chatprobe J1 hat eine
+1. Öffne die Autorenansicht. Die Chatprobe J1 hat eine
    eigene Vorgeschichte. Sie übernimmt keine Figur aus deinem Regal.
 2. Wähle Episode 1, Jona und den Schnitt unmittelbar vor C6c um 7:21 Uhr.
    Hannah hat ihre Frage gestellt. Elisabeth hat noch nicht um das Telefon gebeten.

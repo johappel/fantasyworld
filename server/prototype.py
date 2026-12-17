@@ -11,12 +11,22 @@ from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from server.branches import author_branches
-from server import journal
+from server import journal, openrouter, story
 from server.library import Character, Library, LibraryError, RequestId, StartConflict, UnknownVariant, Variant, WorkSnapshot
 from server.play import ModelUnavailable, play_router
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
+DOCS = ROOT / "docs"
+
+# Feste Liste der Autorendokumente. Anfragen können keine Pfade vorgeben.
+AUTHOR_DOCUMENTS = (
+    ("jona-autorenplan", "Autorenplan · Welt und Auflösungen"),
+    ("jona-staffel", "Staffel I · Episoden E1 bis E6"),
+    ("jona-figuren", "Figurenbuch"),
+    ("jona-spieltest", "Spieltest · Chronik und Rückblick"),
+    ("jona-datenmodell", "Datenmodell und Schnitte"),
+)
 
 WORK = {
     "title": "Die vergessenen Wege",
@@ -95,7 +105,8 @@ def check(draft: Draft, cast: dict):
         "notes": [
             "Die Prüfung umfasst Pflichtfelder, Rollenbindung und den Status der Vorgeschichte. "
             "Freitexte werden nicht inhaltlich geprüft. Die Prologe sind vorbereitet. "
-            "Für freie Spielzüge braucht die App ein lokales Modell über Ollama."
+            "Erzählt wird mit einem externen Modell: Deine Eingaben, der jüngste Verlauf "
+            "und deine Angaben aus dem Bogen gehen an OpenRouter."
         ],
     }
 
@@ -103,7 +114,8 @@ def check(draft: Draft, cast: dict):
 def require_preview(request: Request, response: Response):
     expected = os.getenv("FANTASY_PREVIEW_CODE", "").strip()
     supplied = request.headers.get("X-Preview-Code", "")
-    if not expected or not compare_digest(supplied.encode(), expected.encode()):
+    # Ohne konfigurierten Code sind die Bereiche für den lokalen Betrieb offen.
+    if expected and not compare_digest(supplied.encode(), expected.encode()):
         raise HTTPException(403, "Die lokale Freigabe fehlt oder der Code stimmt nicht.")
     response.headers["Cache-Control"] = "no-store"
 
@@ -115,7 +127,8 @@ def create_app(db_path: Path):
     cast = {person.id: person.model_dump() for person in snapshot.characters}
     library = Library(db_path, snapshot)
     app.include_router(author_branches(library, require_preview))
-    app.include_router(play_router(library))
+    app.include_router(play_router(library, lambda db, key: story.load_view(library, db, key)))
+    app.include_router(story.story_router(library))
 
     @app.exception_handler(UnknownVariant)
     async def unknown_variant(request: Request, error: UnknownVariant):
@@ -128,6 +141,12 @@ def create_app(db_path: Path):
             status_code=503, headers={"Cache-Control": "no-store"},
         )
 
+    @app.exception_handler(openrouter.Unavailable)
+    async def unavailable_narrator(request: Request, error: openrouter.Unavailable):
+        return JSONResponse(
+            {"detail": str(error)}, status_code=503, headers={"Cache-Control": "no-store"},
+        )
+
     @app.exception_handler(journal.JournalError)
     async def unavailable_journal(request: Request, error: journal.JournalError):
         return JSONResponse(
@@ -138,7 +157,7 @@ def create_app(db_path: Path):
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, error: RequestValidationError):
         # FastAPI würde andernfalls den beanstandeten Freitext mit zurückgeben.
-        if request.url.path.endswith("/play"):
+        if request.url.path.endswith(("/play", "/story")):
             return JSONResponse({"detail": "Bitte prüfe die Angaben zum Spielzug."}, status_code=422)
         return JSONResponse({"detail": "Bitte prüfe die Angaben im Charakterbogen."}, status_code=422)
 
@@ -162,6 +181,10 @@ def create_app(db_path: Path):
     def script():
         return FileResponse(WEB / "prototype.js", media_type="text/javascript")
 
+    @app.get("/author-docs.js")
+    def author_docs_script():
+        return FileResponse(WEB / "author-docs.js", media_type="text/javascript")
+
     @app.get("/favicon.ico")
     def favicon():
         return Response(status_code=204)
@@ -184,7 +207,7 @@ def create_app(db_path: Path):
         character = Character(**draft.model_dump(exclude={"request_id"}))
         response.headers["Cache-Control"] = "no-store"
         try:
-            return library.start(draft.request_id, character, validate)
+            return library.start(draft.request_id, character, validate, story.mark)
         except StartConflict as error:
             raise HTTPException(409, "Dieser Startauftrag gehört zu einem anderen Entwurf.") from error
 
@@ -214,6 +237,16 @@ def create_app(db_path: Path):
             ],
         }
 
+    @app.get("/api/author/documents", dependencies=[Depends(require_preview)])
+    def author_documents():
+        try:
+            return [
+                {"id": name, "label": label, "text": (DOCS / f"{name}.md").read_text(encoding="utf-8")}
+                for name, label in AUTHOR_DOCUMENTS
+            ]
+        except (OSError, UnicodeError) as error:
+            raise HTTPException(503, "Die Autorendokumente konnten nicht gelesen werden.") from error
+
     @app.get("/api/developer", dependencies=[Depends(require_preview)])
     def developer():
         return {
@@ -236,7 +269,7 @@ def create_app(db_path: Path):
                     "Fiktiver Tarif je Million Tokens. 2.000 Eingabetokens × 1 USD / 1 Mio. "
                     "+ 500 Ausgabetokens × 4 USD / 1 Mio. = 0,004 USD. "
                     "Keine Messung. Die vorbereitete Werkvorschau und die Prologe rufen kein Modell auf. "
-                    "Freie Spielzüge nutzen das lokale Modell über Ollama."
+                    "Neue Geschichten erzählt ein Modell über OpenRouter, ältere Spielstände nutzen Ollama."
                 )},
             ],
         }

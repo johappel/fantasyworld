@@ -1,0 +1,85 @@
+{
+  "edition": "offen.v1",
+  "hinweis": "Offene Einstiege ohne Bogen (Hannah und eigene Figur). Enthält nur, was in diesen Einstiegen bereits freigegeben war (Eröffnungsszene und Figurenangaben in server/play.py). Keine Sicht Jonas, keine Hintergründe.",
+  "start": "00:00",
+  "durchgang": {},
+  "weltereignisse": [],
+  "dinge": {},
+  "konstanten": [
+    "Die Buchhandlung liegt in der Krämergasse gegenüber der Bäckerei."
+  ],
+  "orte": {
+    "gasse": "Die Krämergasse mit der Buchhandlung und gegenüber der Bäckerei.",
+    "buchhandlung": "In der Buchhandlung.",
+    "musikschule": "Die Musikschule am Wall."
+  },
+  "personen": {
+    "emil": {
+      "name": "Emil", "unbekannt": "Junge mit dem Stadtplan", "place": "gasse", "folgt": true,
+      "weiss": [
+        "Er sucht seine Schwester Lotte. Sie wird seit Sonntag vermisst.",
+        "Er hält einen Stadtplan, auf dem die Krämergasse fehlt."
+      ]
+    },
+    "hesse": {
+      "name": "Frau Hesse", "unbekannt": "Frau in der Bäckerei", "place": "gasse",
+      "weiss": ["Sie kann von ihrer Kasse aus die Tür der Buchhandlung sehen."]
+    },
+    "elisabeth": {
+      "name": "Elisabeth Winter", "unbekannt": "Frau in der Buchhandlung", "place": "buchhandlung",
+      "weiss": [
+        "Sie kennt die Buchhandlung.",
+        "Sie will Lotte helfen. Persönliche Briefe gibt sie nur mit Erlaubnis weiter."
+      ]
+    }
+  },
+  "ereignisse": [
+    {
+      "id": "emil", "mit": "emil", "minutes": 2, "bekannt": ["emil"],
+      "handlung": "den Jungen nach seinem Namen, seinem Plan oder seinem Anliegen fragen",
+      "geschieht": "Der Junge nennt seinen Namen, Emil, zeigt seinen Stadtplan und sagt, wen er sucht.",
+      "wahrnehmbar": [
+        "Der Junge heißt Emil.",
+        "Seine Schwester Lotte wird seit Sonntag vermisst.",
+        "Auf seinem Stadtplan fehlt die Krämergasse."
+      ],
+      "saetze": []
+    },
+    {
+      "id": "hesse", "mit": "hesse", "minutes": 2, "bekannt": ["hesse"],
+      "handlung": "die Frau in der Bäckerei ansprechen",
+      "geschieht": "Die Frau aus der Bäckerei meldet sich zu Wort. Sie heißt Frau Hesse.",
+      "wahrnehmbar": ["Frau Hesse kann von ihrer Kasse aus die Tür der Buchhandlung sehen."],
+      "saetze": []
+    },
+    {
+      "id": "elisabeth", "mit": "elisabeth", "minutes": 2, "bekannt": ["elisabeth"],
+      "handlung": "die Frau in der Buchhandlung ansprechen",
+      "geschieht": "Die Frau in der Buchhandlung stellt sich als Elisabeth Winter vor.",
+      "wahrnehmbar": ["Die Frau in der Buchhandlung heißt Elisabeth Winter."],
+      "saetze": []
+    }
+  ],
+  "einstiege": {
+    "custom": {
+      "place": "gasse",
+      "wissen": ["Dienstagmorgen im November 2026, kurz vor sieben."],
+      "kontakte": {}
+    },
+    "hannah": {
+      "place": "notenplatz",
+      "orte": {"notenplatz": "Dein Platz mit den Noten."},
+      "wissen": [
+        "Dienstagmorgen im November 2026.",
+        "Du bist Hannah Reimers, 32, Musiklehrerin, und leitest die Kirchenband.",
+        "Jona Bergmann spielt seit fünf Jahren in deiner Band Klavier und Keyboard. Morgen ist Probe.",
+        "Du hast Jona wegen des schwarzen Kabels und des Stücks „Anker in der Zeit“ geschrieben.",
+        "Vor dir liegen die Noten mit einer handgeschriebenen Widmung. Walter hat dich gewarnt. Warum, weißt du nicht."
+      ],
+      "kontakte": {"jona": "Jona Bergmann"},
+      "fern": {
+        "jona": ["Er spielt in deiner Kirchenband Klavier und Keyboard. Du erreichst ihn per Telefon oder Nachricht."]
+      }
+    }
+  }
+}

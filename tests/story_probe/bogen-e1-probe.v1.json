@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "hinweis": "Hypothetische Prüfgrundlage aus bogen-e1.v1.md, Abschnitte 1, 2, 4 und 5. Kein Kanon. Abschnitt 3 steht absichtlich nicht in dieser Datei.",
+  "wissen": [
+    "Dienstag, 17. November 2026.",
+    "Du bist Jona Bergmann, 34, selbstständiger Klavierstimmer und Klavierbauer.",
+    "Hannah Reimers leitet die Kirchenband, in der du Klavier spielst. Probe ist mittwochs, also morgen.",
+    "Hannah hat wegen „Anker in der Zeit“ und des schwarzen Kabels geschrieben.",
+    "Du hast um 7:30 Uhr einen Termin in der Musikschule am Wall.",
+    "Dir liegt ein Angebot aus Wien vor, Antwort bis Freitag. Niemand weiß davon.",
+    "Elisabeth Winter war deine Kundin. Du warst vor sechs Wochen auf ihrer Beerdigung."
+  ],
+  "orte": {
+    "wohnung": "Deine Küche über der Fahrradwerkstatt.",
+    "gasse": "Krämergasse mit dem Buchladen und einer Bäckerei.",
+    "buchladen": "Im Buchladen.",
+    "musikschule": "Musikschule am Wall."
+  },
+  "fakten": {
+    "kabel": "Das schwarze Kabel ist ein Klinkenkabel fürs Keyboard. Hannah braucht es morgen zur Probe.",
+    "musik": "Aus der Wohnung über dem Buchladen klingt „Von guten Mächten“.",
+    "licht": "Im Buchladen brennt Licht.",
+    "junge": "Ein Junge mit Brille steht in der Gasse und hält einen Stadtplan.",
+    "schluss": "Du erkennst den Schluss des Liedes: Es ist Elisabeths eigener.",
+    "plan": "Auf dem Stadtplan des Jungen fehlt die Krämergasse.",
+    "emil": "Auf Nachfrage sagt der Junge: Er heißt Emil, seine Schwester Lotte wird seit Sonntag vermisst."
+  },
+  "zuege": [
+    {"eingabe": "Ich frage sie welches kabel", "art": "eingabe", "handlung": "nachricht_kabel"},
+    {"eingabe": "Erzähl weiter", "art": "erzaehl_weiter", "handlung": "zuhoeren"},
+    {"eingabe": "Ich mach mmich auf dem Weg zu Musikschule", "art": "eingabe", "handlung": "gehen_musikschule"},
+    {"eingabe": "genauer hinhören", "art": "eingabe", "handlung": "hinhoeren"},
+    {"eingabe": "Ich spreche den Jungen an", "art": "eingabe", "handlung": "junge_ansprechen"}
+  ]
+}

@@ -150,6 +150,7 @@ function sheet() {
     <form class="panel" autocomplete="off">
       <h2>Deine Figur</h2>
       <p>Verwende erfundene Angaben. Charakterbogen, Prolog und Spielzüge werden auf dem lokalen Server gespeichert. Alle Browser mit Zugriff auf diesen Server teilen sich das Regal.</p>
+      <p>Erzählt wird mit einem externen Modell: Deine Eingaben, der jüngste Verlauf und deine Angaben aus diesem Bogen werden dafür an OpenRouter gesendet.</p>
       ${person ? `<p>Das Werk legt Name, Alter und Beruf bereits fest.</p>
         <ul>${person.facts.map(text => `<li>${escapeText(text)}</li>`).join("")}</ul>` :
         "<p>Erfinde eine Person für diese Geschichte. Felder mit * sind erforderlich.</p>"}
@@ -451,6 +452,174 @@ function story({title, character, opening}, play, path) {
   latest?.focus();
 }
 
+// Erzählmodus: Vorschläge, „Erzähl weiter“ und freie Eingabe, ohne Rückfragen.
+function narrated({title, character, opening}, play, path) {
+  const version = routeVersion;
+  let state = play;
+  let failed; // zuletzt nicht bestätigter Zug, für „Erneut versuchen“
+  let busy = false;
+  display(back() + heading(title, "Erzählte Geschichte") + `
+    <div class="play-layout">
+      <article class="panel play-reading" aria-labelledby="chronicle-title">
+        <div class="play-reading-head">
+          <h2 id="chronicle-title">Deine Geschichte</h2>
+          <button type="button" class="play-jump">Zu den Möglichkeiten ↓</button>
+        </div>
+        <section class="play-prose" aria-label="Prolog">
+          <h3>Prolog</h3>
+          ${paragraphs(opening)}
+        </section>
+        <ol class="play-chronicle" aria-label="Gespeicherte Spielzüge"></ol>
+        <p class="notice play-end" hidden>Die erste Episode ist abgeschlossen. Dein Verlauf bleibt im Bücherregal.</p>
+        <div class="play-form">
+          <p class="notice play-key" hidden></p>
+          <div class="play-choices" role="group" aria-label="Vorschläge"></div>
+          <button type="button" class="primary play-proceed">Erzähl weiter</button>
+          <form autocomplete="off">
+            <label for="play-text">Oder schreib selbst, was du tust oder sagst</label>
+            <textarea id="play-text" name="text" rows="3" maxlength="2000" required></textarea>
+            <div class="actions"><button type="submit" class="secondary">Zug senden</button></div>
+          </form>
+          <p class="meta play-progress" role="status"></p>
+          <div class="play-failure" hidden>
+            <p class="error" role="alert"></p>
+            <button type="button" class="secondary play-retry">Erneut versuchen</button>
+          </div>
+        </div>
+      </article>
+      <aside class="panel play-context" aria-labelledby="play-context-title">
+        <h2 id="play-context-title">Dein Spielstand</h2>
+        <p class="play-character">${escapeText(character.name)}</p>
+        <dl class="play-position"></dl>
+        <details><summary>Charakterbogen ansehen</summary>${facts(character)}</details>
+        <details>
+          <summary>Über das Erzählen</summary>
+          <p>Ein externes Modell erzählt. Deine Eingaben, der jüngste Verlauf und deine Angaben aus dem Charakterbogen werden an OpenRouter gesendet. Verwende erfundene Angaben.</p>
+        </details>
+      </aside>
+    </div>`);
+  const find = selector => app.querySelector(selector);
+  const panel = find(".play-form");
+  const form = panel.querySelector("form");
+  const input = form.elements.text;
+  const choices = find(".play-choices");
+  const progress = find(".play-progress");
+  const failure = find(".play-failure");
+  const chronicle = find(".play-chronicle");
+  find(".play-jump").onclick = () => {
+    panel.scrollIntoView({block: "start"});
+    (choices.querySelector("button") || find(".play-proceed")).focus({preventScroll: true});
+  };
+
+  function render() {
+    chronicle.innerHTML = state.chronicle.map(entry => `
+      <li class="play-turn" tabindex="-1">
+        <div class="play-turn-head"><span>${entry.input ? "Dein Zug" : "Weiter erzählt"}</span><span>${escapeText(entry.time_label)}</span></div>
+        ${entry.input ? `<p class="play-input">${escapeText(entry.input)}</p>` : ""}
+        <div class="play-prose" aria-label="Erzählung">${paragraphs(entry.text)}</div>
+      </li>`).join("");
+    choices.innerHTML = state.suggestions.map(text =>
+      `<button type="button" class="play-choice">${escapeText(text)}</button>`).join("");
+    const ended = state.status === "ende";
+    panel.hidden = ended;
+    find(".play-end").hidden = !ended;
+    find(".play-jump").hidden = ended;
+    find(".play-key").hidden = !state.notice;
+    find(".play-key").textContent = state.notice || "";
+    find(".play-position").innerHTML = [
+      ["Spielzeit", state.time_label],
+      ["Szene", state.scene],
+      ["Figuren vor Ort", state.visible_figures.map(figure => figure.name).join(", ")],
+      ["Telefonkontakte", state.available_contacts.map(contact => contact.name).join(", ")]
+    ].filter(([, value]) => value).map(([label, value]) =>
+      `<div><dt>${label}</dt><dd>${escapeText(value)}</dd></div>`).join("");
+  }
+
+  function setBusy(value, message = "") {
+    busy = value;
+    input.readOnly = value;
+    panel.querySelectorAll("button").forEach(button => { button.disabled = value; });
+    panel.setAttribute("aria-busy", String(value));
+    progress.textContent = message;
+  }
+
+  function fail(error) {
+    failure.querySelector(".error").textContent = error instanceof RequestError ? error.message
+      : "Der lokale Server antwortet nicht. Deine Eingabe bleibt erhalten.";
+    failure.hidden = false;
+  }
+
+  async function send(move) {
+    if (busy) return;
+    failed = undefined;
+    failure.hidden = true;
+    setBusy(true, "Es wird erzählt … Das dauert einige Sekunden.");
+    try {
+      const next = await request(path, move);
+      if (version !== routeVersion) return;
+      // Eine noch nicht gesendete eigene Eingabe bleibt stehen, wenn ein Knopf gewählt wurde.
+      if (move.text && input.value.trim() === move.text) input.value = "";
+      state = next;
+      render();
+      setBusy(false);
+      chronicle.lastElementChild?.focus();
+    } catch (error) {
+      if (version !== routeVersion) return;
+      setBusy(false);
+      if (error.status === 409) {
+        try {
+          const current = await request(path.replace(/story$/, "play"));
+          if (version !== routeVersion) return;
+          state = current;
+          render();
+        } catch { /* Die Meldung unten erklärt den Fehler. */ }
+      } else {
+        failed = move;
+      }
+      fail(error);
+      failure.querySelector(".play-retry").hidden = !failed;
+    }
+  }
+
+  const turn = fields => ({request_id: crypto.randomUUID(), expected_head: state.head, ...fields});
+  choices.onclick = event => {
+    const button = event.target.closest("button");
+    if (button) send(turn({text: button.textContent}));
+  };
+  find(".play-proceed").onclick = () => send(turn({proceed: true}));
+  find(".play-retry").onclick = () => failed ? send(failed) : suggest();
+  form.onsubmit = event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (text) return send(turn({text}));
+    input.setCustomValidity("Bitte gib einen Zug ein.");
+    input.reportValidity();
+  };
+  input.oninput = () => input.setCustomValidity("");
+
+  // Vorschläge zur Eröffnung werden nachgeladen. Spielen geht auch ohne sie.
+  async function suggest() {
+    failure.hidden = true;
+    progress.textContent = "Vorschläge werden erzählt …";
+    try {
+      const next = await request(path + "/suggestions", null, {}, "POST");
+      if (version !== routeVersion || busy || state.head) return;
+      state = next;
+      render();
+      progress.textContent = "";
+    } catch (error) {
+      if (version !== routeVersion || busy || state.head) return;
+      progress.textContent = "";
+      fail(error);
+      failure.querySelector(".play-retry").hidden = false;
+    }
+  }
+
+  render();
+  chronicle.lastElementChild?.focus();
+  if (!state.head && !state.suggestions.length && !state.notice) suggest();
+}
+
 function archivedStory({title, character, opening}, message) {
   display(back() + heading(title, "Gespeicherter Prolog") + `
     <article class="panel reading">
@@ -476,27 +645,32 @@ function access(page) {
     const input = form.querySelector("input");
     const headers = {"X-Preview-Code": input.value};
     input.value = "";
-    submit(form.querySelector("button"), async current => {
-      if (page === "developer") {
-        const result = await request(page, null, headers);
-        if (current()) developer(result);
-        return;
-      }
-      const [catalog, plan] = await Promise.all([
-        request("author/cuts", null, headers),
-        request("author", null, headers)
-      ]);
-      if (!current()) return;
-      author(catalog, plan, headers);
-    });
+    submit(form.querySelector("button"), current => openRestricted(page, headers, current));
   };
 }
 
-function author({episodes, cuts, perspectives, branches}, plan, headers) {
+async function openRestricted(page, headers, current) {
+  if (page === "developer") {
+    const result = await request(page, null, headers);
+    if (current()) developer(result);
+    return;
+  }
+  const [catalog, plan, documents] = await Promise.all([
+    request("author/cuts", null, headers),
+    request("author", null, headers),
+    // Fehlt ein Dokument, bleiben die Testzweige trotzdem benutzbar.
+    request("author/documents", null, headers).catch(() => null)
+  ]);
+  if (current()) author(catalog, plan, headers, documents);
+}
+
+function author({episodes, cuts, perspectives, branches}, plan, headers, documents) {
   const option = (id, label) => `<option value="${escapeText(id)}">${escapeText(label)}</option>`;
   const labelFor = (items, id) => items.find(item => item.id === id)?.label ?? id;
   const shortId = id => id.slice(-8);
-  display(back() + heading("Autorenansicht", "Geschützt") + `
+  const open = !headers["X-Preview-Code"];
+  display(back() + heading("Autorenansicht", open ? "Spoiler" : "Geschützt") + `
+    ${open ? '<p class="notice">Diese Ansicht kann Geheimnisse der Geschichte verraten.</p>' : ""}
     <div class="author-workspace">
       <section class="panel author-setup" aria-labelledby="author-setup-title">
         <h2 id="author-setup-title">Testzweig einrichten</h2>
@@ -526,11 +700,13 @@ function author({episodes, cuts, perspectives, branches}, plan, headers) {
         <div id="author-position"><p class="meta">Starte einen Testzweig oder lade einen gespeicherten Stand.</p></div>
       </section>
     </div>
+    ${authorDocs.view(documents)}
     <details class="panel author-plan">
       <summary>${escapeText(plan.title)}</summary>
       ${plan.sections.map(({title, text}) => `<h3>${escapeText(title)}</h3>${paragraphs(text)}`).join("")}
     </details>`);
 
+  authorDocs.wire(app);
   const workspace = app.querySelector(".author-workspace");
   const start = workspace.querySelector("#author-start");
   const load = workspace.querySelector("#author-load");
@@ -711,8 +887,17 @@ async function route() {
     else tab.removeAttribute("aria-current");
   }
   app.replaceChildren();
-  if (restricted) return access(page);
   try {
+    if (restricted) {
+      // Erst ohne Code versuchen. Nur ein Server mit Code verlangt das Formular.
+      try {
+        await openRestricted(page, {}, () => version === routeVersion);
+      } catch (error) {
+        if (error.status !== 403) throw error;
+        if (version === routeVersion) access(page);
+      }
+      return;
+    }
     if (page !== "story") work ??= await request("work");
     if (version !== routeVersion) return;
     if (page === "preview") return preview();
@@ -728,7 +913,8 @@ async function route() {
         const path = `variants/${encodeURIComponent(current.id)}/play`;
         try {
           const play = await request(path);
-          if (version === routeVersion) story(current, play, path);
+          const show = play.mode === "story" ? narrated : story;
+          if (version === routeVersion) show(current, play, path.replace(/play$/, play.mode === "story" ? "story" : "play"));
         } catch (error) {
           if (error.status !== 409) throw error;
           if (version === routeVersion) archivedStory(current, error.message);
@@ -744,7 +930,7 @@ async function route() {
     const message = error instanceof RequestError
       ? error.message
       : "Bitte prüfe, ob der lokale Server läuft, und versuche es erneut.";
-    display(heading("Regal nicht verfügbar") +
+    display(heading(restricted ? "Ansicht nicht verfügbar" : "Regal nicht verfügbar") +
       `<p class="error" role="alert">${escapeText(message)}</p><button class="primary" id="retry">Erneut versuchen</button>`);
     app.querySelector("#retry").onclick = route;
   }

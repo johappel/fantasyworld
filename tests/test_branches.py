@@ -49,6 +49,18 @@ def test_protection_and_invalid_inputs(tmp_path, monkeypatch):
             assert app.post(BRANCHES, headers=HEADERS, json=body).status_code == 422
 
 
+def test_open_without_configured_code(tmp_path, monkeypatch):
+    monkeypatch.delenv("FANTASY_PREVIEW_CODE", raising=False)
+    with TestClient(create_app(tmp_path / "open.sqlite3")) as app:
+        assert app.get(f"{ROOT}/cuts").status_code == 200
+        branch = start(app, "C1-before")
+        item = f"{BRANCHES}/{branch['id']}"
+        assert app.get(item).status_code == 200
+        assert advance(app, branch, "offen").status_code == 200
+        assert app.post(f"{item}/restart").status_code == 200
+        assert app.delete(item).status_code == 204
+
+
 def test_catalog_and_ordered_cuts(client):
     response = client.get(f"{ROOT}/cuts")
     assert response.headers["Cache-Control"] == "no-store"

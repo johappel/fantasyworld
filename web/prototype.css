@@ -130,6 +130,29 @@ input:read-only, textarea:read-only { background: #f2f1e9 }
 .author-plan summary { cursor: pointer; font-weight: 600 }
 .author-plan h3 { margin-top: 1.1rem }
 #author-status:empty { display: none }
+.author-docs { margin-top: 1.5rem }
+.doc-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: 1rem }
+.doc-jumps .doc-jump { border: 1px solid var(--pine); border-radius: 2rem; padding: .35rem .9rem; color: var(--pine) }
+.doc { border-top: 1px solid var(--line); padding-block: .75rem }
+.doc summary { cursor: pointer; font-weight: 600; scroll-margin-top: 1rem }
+.panel .doc-toc { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; margin-block: 1rem; padding: 1rem; background: #edf1e8; border-radius: 8px }
+.doc-toc .doc-level-3 { padding-left: 1.25rem }
+.doc-jump, .doc-link { color: var(--pine); text-align: left }
+.doc-toc .doc-jump, .doc-link { text-decoration: underline; text-underline-offset: .2em; font-weight: 400 }
+.doc-body { margin-block: 1rem }
+.doc-body :is(h3, h4, h5, h6) { margin: 1.6rem 0 .6rem; font-family: var(--serif); line-height: 1.3; scroll-margin-top: 1rem }
+.doc-body h3 { font-size: 1.45rem }
+.doc-body h4 { font-size: 1.25rem; border-bottom: 1px solid var(--line); padding-bottom: .25rem }
+.doc-body h5 { font-size: 1.1rem }
+.doc-body :is(p, ul, ol, blockquote) { margin-block: .75rem; max-width: 80ch }
+.doc-body li + li { margin-top: .35rem }
+.doc-body blockquote { margin-inline: 0; padding: .1rem 1rem; border-left: 3px solid #6b947e; background: #edf1e8 }
+.doc-body code { background: #ebeee6; border-radius: 4px; padding: 0 .25em; font-size: .9em }
+.doc-table { overflow-x: auto; margin-block: 1rem; overflow-wrap: normal }
+.doc-table table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: .92rem; line-height: 1.45 }
+.doc-table :is(th, td) { border: 1px solid var(--line); padding: .5rem .65rem; text-align: left; vertical-align: top }
+.doc-table th { background: #e4ebe1 }
+.doc-table .doc-right { text-align: right }
 .play-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(235px, 30%);
@@ -178,7 +201,13 @@ input:read-only, textarea:read-only { background: #f2f1e9 }
 .play-form label { font-size: 1.05rem; color: var(--ink) }
 .play-form p { margin-block: .45rem }
 .play-form .actions { margin-block: .85rem 0 }
-#play-progress:empty { display: none }
+#play-progress:empty, .play-progress:empty { display: none }
+.play-choices { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .9rem }
+.play-choices:empty { display: none }
+.play-choice { text-align: left; padding: .75rem 1rem; border: 1px solid var(--pine); border-radius: 8px; background: #edf1e8; font-weight: 400 }
+.play-choice:hover { background: #e4ebe1 }
+.play-proceed { width: 100%; margin-bottom: 1.1rem }
+.play-failure { margin-top: .9rem }
 @media (max-width: 850px) {
   .hero { grid-template-columns: 1fr }
   .hero-art { grid-row: 1; height: clamp(215px, 52vw, 370px); background-position: center 62% }

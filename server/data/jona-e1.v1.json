@@ -1,0 +1,173 @@
+{
+  "edition": "jona-e1.v1",
+  "hinweis": "Spielbare Grundlage für Prolog und Episode 1 aus Jonas Sicht (docs/jona-staffel.md, jona-figuren.md, jona-spieltest.md). Kein Kanon. Enthält nur, was Jona wahrnehmen kann. Hintergründe, Alternativen und spätere Episoden stehen absichtlich nicht in dieser Datei.",
+  "vorlaeufig": [
+    "Lücke 1: Das schwarze Kabel ist ein Klinkenkabel fürs Keyboard, Hannah braucht es morgen zur Probe.",
+    "Lücke 2: Das Kabel liegt bei Jona in der Wohnung.",
+    "Lücke 3: Hannah antwortet kurz per Nachricht und ist anrufbar. Ihr Wohnort bleibt unbestimmt.",
+    "Lücke 4: Walters Warnung erwähnt Hannah nicht von sich aus, sondern erst auf Nachfrage zum Stück oder im Anruf.",
+    "Lücke 5: Der Junge geht um 7:12 Uhr in den Buchladen.",
+    "Zu Lücke 1: Schon vor Hannahs Antwort gilt das Kabel als Musikkabel und nicht als Stromkabel.",
+    "Zusätzliche Spielannahme: Der Termin in der Musikschule dauert bis 8:15 Uhr."
+  ],
+  "start": "06:42",
+  "place": "wohnung",
+  "wissen": [
+    "Dienstag, 17. November 2026.",
+    "Du bist Jona Bergmann, 34, selbstständiger Klavierstimmer und Klavierbauer.",
+    "Hannah Reimers leitet die Kirchenband, in der du Klavier und Keyboard spielst. Probe ist mittwochs, also morgen.",
+    "Hannah hat wegen „Anker in der Zeit“ und des schwarzen Kabels geschrieben.",
+    "Du hast um 7:30 Uhr einen Termin in der Musikschule am Wall.",
+    "Dir liegt ein Angebot aus Wien vor, Antwort bis Freitag. Niemand weiß davon.",
+    "Elisabeth Winter war deine Kundin. Du hast ihren Flügel gestimmt und warst vor sechs Wochen auf ihrer Beerdigung."
+  ],
+  "konstanten": [
+    "Elisabeths Instrument ist ein Flügel, kein Klavier und kein Harmonium.",
+    "Der Buchladen gehörte Elisabeth Winter. Er liegt in der Krämergasse gegenüber der Bäckerei.",
+    "Das schwarze Kabel ist ein Musikkabel, kein Stromkabel. Es gehört in keine Steckdose.",
+    "Du hast keinen Koffer und keine Werkzeugtasche dabei, solange nichts anderes feststeht."
+  ],
+  "orte": {
+    "wohnung": "Deine Küche über der Fahrradwerkstatt.",
+    "gasse": "Die Krämergasse mit dem Buchladen und gegenüber der Bäckerei.",
+    "buchhandlung": "Im Buchladen.",
+    "musikschule": "Die Musikschule am Wall."
+  },
+  "durchgang": {"wohnung>musikschule": "gasse", "musikschule>wohnung": "gasse"},
+  "personen": {
+    "emil": {"name": "Emil", "unbekannt": "Junge mit Brille und Stadtplan", "place": "gasse"},
+    "hesse": {"name": "Frau Hesse, die Bäckerin", "place": "gasse"},
+    "elisabeth": {"name": "Elisabeth Winter", "place": "buchhandlung"}
+  },
+  "kontakte": {"hannah": "Hannah Reimers"},
+  "dinge": {
+    "kabel": {"name": "schwarzes Kabel", "place": "wohnung", "vorlaeufig": true}
+  },
+  "weltereignisse": [
+    {
+      "id": "emil_geht", "at": "07:12", "vorlaeufig": true,
+      "person": "emil", "from": "gasse", "to": "buchhandlung",
+      "gesehen": {"gasse": "Der Junge geht in den Buchladen."}
+    }
+  ],
+  "termin": {
+    "at": "07:30", "until": "08:15", "place": "musikschule", "warnung_ab": 15,
+    "warnung": "Ein Blick aufs Handy: Bis zur Musikschule sind es {minutes} Minuten, dein Termin ist um 7:30 Uhr.",
+    "verpasst": "7:30 Uhr ist vorbei. Dein Termin in der Musikschule hat ohne dich begonnen."
+  },
+  "ereignisse": [
+    {
+      "id": "gasse", "place": "gasse", "bei_ankunft": true, "minutes": 1,
+      "geschieht": "In der Krämergasse hält dich etwas auf.",
+      "wahrnehmbar": [
+        "Im Buchladen brennt Licht.",
+        "Ein Junge mit Brille steht in der Gasse und hält einen Stadtplan.",
+        "Die Musik von oben wird auf einem Flügel gespielt."
+      ],
+      "saetze": ["Aus der Wohnung über dem Buchladen klingt „Von guten Mächten“."]
+    },
+    {
+      "id": "schluss", "place": "gasse", "nach": ["gasse"], "entfaellt_nach": ["laden"], "minutes": 2,
+      "handlung": "auf die Musik achten, genau hinhören",
+      "geschieht": "Du hörst der Musik bis zum Ende zu.",
+      "wahrnehmbar": [],
+      "saetze": ["Du erkennst den Schluss des Liedes: Es ist Elisabeths eigener."]
+    },
+    {
+      "id": "emil", "mit": "emil", "nach": ["gasse"], "minutes": 3,
+      "handlung": "den Jungen ansprechen oder fragen, was los ist",
+      "geschieht": "Du kommst mit dem Jungen ins Gespräch. Er zeigt dir den Plan und antwortet. Du versprichst nichts.",
+      "wahrnehmbar": ["Der Junge heißt Emil. Er wirkt etwa zwölf."],
+      "saetze": [
+        "„Ich heiße Emil. Meine Schwester Lotte wird seit Sonntag vermisst.“",
+        "Auf seinem Stadtplan fehlt die Krämergasse."
+      ],
+      "bekannt": ["emil"]
+    },
+    {
+      "id": "hesse", "place": "gasse", "nach": ["gasse"], "entfaellt_nach": ["laden"], "minutes": 3,
+      "handlung": "die Bäckerin nach dem Buchladen, dem Licht oder der Musik fragen",
+      "geschieht": "Frau Hesse tritt in die Tür der Bäckerei und erzählt, was sie gesehen hat.",
+      "wahrnehmbar": ["Frau Hesse hat das Licht und die Musik auch bemerkt. Von ihrer Kasse aus sieht sie die Ladentür."],
+      "saetze": ["„Der Flügel ist doch längst abgeholt worden“, sagt Frau Hesse."]
+    },
+    {
+      "id": "laden", "place": "buchhandlung", "bei_ankunft": true, "nach": ["gasse"], "at": "07:09", "minutes": 2,
+      "handlung": "den Buchladen betreten",
+      "geschieht": "Du trittst in den Buchladen. Auf dem Tresen liegen ein Geschäftsbuch und eine Fotografie.",
+      "wahrnehmbar": [
+        "Im Geschäftsbuch steht der Name Charlotte Seidel und der Titel „Die vergessenen Wege“.",
+        "Die Fotografie zeigt ein Mädchen neben einer Pferdekutsche. Sie ist mit „November 1908“ beschriftet.",
+        "Emil ist im Laden. Er erkennt auf der Fotografie seine Schwester Lotte."
+      ],
+      "saetze": ["Hinter dem Tresen steht Elisabeth Winter. Vor sechs Wochen hast du an ihrem Grab gestanden."],
+      "bewegt": {"emil": "buchhandlung"}
+    },
+    {
+      "id": "erwachen", "mit": "elisabeth", "nach": ["laden"], "minutes": 4,
+      "handlung": "mit Elisabeth sprechen und sie fragen, was geschehen ist",
+      "geschieht": "Elisabeth antwortet ruhig. Sie erklärt nicht, warum sie hier ist, weil sie es selbst nicht weiß.",
+      "wahrnehmbar": [
+        "Elisabeth erzählt, dass sie hier aufgewacht ist.",
+        "Elisabeth bittet dich, bei Gelegenheit den Flügel zu prüfen."
+      ],
+      "saetze": ["„Das Mädchen war hier“, sagt Elisabeth. „Sie ist durch die Tür hinten gegangen und nicht zurückgekommen.“"]
+    },
+    {
+      "id": "anruf", "place": "buchhandlung", "ueberall": true, "nach": ["gasse"], "at": "07:19", "minutes": 3,
+      "handlung": "Hannah anrufen oder sie nach dem Stück und den Noten fragen",
+      "geschieht": "Du hast Hannah am Telefon. Sie hat die Noten vor sich.",
+      "wahrnehmbar": ["Hannah liest dir eine Widmung vor, die auf den Noten steht. Den Grund für die Warnung kennt sie nicht."],
+      "saetze": ["„Mein Großvater Walter hat mich vor diesem Stück gewarnt“, sagt Hannah."],
+      "saetze_an_ort": {"buchhandlung": ["Neben dir flüstert Elisabeth: „Darf ich vielleicht einmal mit ihr sprechen?“"]}
+    },
+    {
+      "id": "schwelle", "place": "buchhandlung", "nach": ["laden"], "minutes": 2,
+      "handlung": "die Türschwelle des Ladens untersuchen",
+      "geschieht": "Du gehst an der Ladentür in die Hocke und siehst dir die Innenseite der Schwelle an.",
+      "wahrnehmbar": [],
+      "saetze": ["An der Innenseite der Schwelle steht die Rückkehrfrist: Samstag, 18 Uhr."]
+    },
+    {
+      "id": "beleg", "place": "buchhandlung", "nach": ["laden"], "at": "10:00", "due": "10:30", "minutes": 10,
+      "geschieht": "Der Vormittag ist weit fortgeschritten. Frau Hesse kommt mit ihrem Handy in den Laden.",
+      "wahrnehmbar": [
+        "Claudia, Elisabeths Tochter in Hannover, hat Frau Hesse den Abholbeleg mit der Seriennummer des Flügels geschickt."
+      ],
+      "saetze": ["Auf dem Beleg steht es schwarz auf weiß: Der Flügel wurde abgeholt. Und doch hast du ihn heute Morgen gehört."],
+      "verpasst": []
+    },
+    {
+      "id": "finale", "place": "buchhandlung", "nach": ["beleg"], "at": "16:00", "due": "17:00", "minutes": 20, "ende": true,
+      "geschieht": "Nachmittags kommt Hannah in den Buchladen. Sie begegnet Elisabeth und hört ihre Stimme selbst. Damit endet der erste Tag.",
+      "wahrnehmbar": [
+        "Hannah hat in Elisabeths Heft eine zweite Stimme zum Stück entdeckt, die in ihren eigenen Noten fehlt.",
+        "Elisabeth legt zwei Gedecke zurück in den Schrank. Ein drittes bleibt stehen."
+      ],
+      "saetze": [
+        "„Morgen, nach der Probe“, sagt Hannah. „Dann versuchen wir es mit beiden Stimmen.“",
+        "Ende der ersten Episode. Wer zurückgekommen ist, weißt du jetzt. Warum, noch nicht."
+      ],
+      "verpasst": [
+        "Am Nachmittag schreibt Hannah: „Ich war im Buchladen. Ich habe Elisabeth gehört. Morgen nach der Probe versuche ich es mit beiden Stimmen.“",
+        "Ende der ersten Episode. Was hinter der Tür liegt, weiß noch niemand."
+      ]
+    },
+    {
+      "id": "kabel_fragen", "optional": true, "ueberall": true, "minutes": 1,
+      "handlung": "Hannah wegen des schwarzen Kabels fragen oder ihr darauf antworten",
+      "geschieht": "Du schreibst Hannah wegen des Kabels. Sie antwortet kurz per Nachricht.",
+      "wahrnehmbar": ["Hannah antwortet per Nachricht."],
+      "saetze": ["Hannah schreibt: „Das Klinkenkabel fürs Keyboard. Ich brauche es morgen zur Probe.“"],
+      "vorlaeufig": true
+    },
+    {
+      "id": "kabel_nehmen", "optional": true, "place": "wohnung", "minutes": 1, "nimmt": "kabel",
+      "handlung": "das schwarze Kabel einstecken",
+      "geschieht": "Du steckst das schwarze Kabel ein.",
+      "wahrnehmbar": [],
+      "saetze": [],
+      "vorlaeufig": true
+    }
+  ]
+}

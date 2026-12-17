@@ -138,7 +138,10 @@ class Library:
         except (OSError, sqlite3.Error, ValueError) as error:
             raise LibraryError from error
 
-    def start(self, request_id: str, character: Character, validate: Callable[[], None]) -> Variant:
+    def start(
+        self, request_id: str, character: Character, validate: Callable[[], None],
+        created: Callable[[sqlite3.Connection, Variant], None] | None = None,
+    ) -> Variant:
         with self.transaction() as db:
             previous = db.execute(_SELECT + " WHERE request_id = ?", (request_id,)).fetchone()
             if previous is not None:
@@ -163,7 +166,11 @@ class Library:
                 (request_id, seed.id, self.work_digest, payload, checksum(payload)),
             )
             saved = db.execute(_SELECT + " WHERE request_id = ?", (request_id,)).fetchone()
-            return self.restore(saved)
+            variant = self.restore(saved)
+            # Nur beim erstmaligen Anlegen, in derselben Transaktion.
+            if created:
+                created(db, variant)
+            return variant
 
     def variants(self) -> list[Variant]:
         with self.transaction() as db:

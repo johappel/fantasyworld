@@ -6,9 +6,15 @@ from threading import Barrier
 import pytest
 from fastapi.testclient import TestClient
 
-from server import local_model
+from server import local_model, story
 from server.library import Library, WorkSnapshot
 from server.prototype import CAST, OPENINGS, WORK, create_app
+
+
+@pytest.fixture(autouse=True)
+def former_saves(monkeypatch):
+    """Diese Datei prüft Spielstände der bisherigen Fassung, also ohne Erzählmarke."""
+    monkeypatch.setattr(story, "mark", lambda *_: None)
 
 
 @pytest.fixture

@@ -722,7 +722,7 @@ def append_turn(
     return journal.append(db, run_id, head, turn.request_id, event)
 
 
-def play_router(library: Library) -> APIRouter:
+def play_router(library: Library, story_view=None) -> APIRouter:
     router = APIRouter(prefix="/api/variants")
 
     def snapshot(db, variant_id):
@@ -737,6 +737,8 @@ def play_router(library: Library) -> APIRouter:
     def load(variant_id: VariantId, response: Response):
         response.headers["Cache-Control"] = "no-store"
         with library.transaction() as db:
+            if story_view and (result := story_view(db, variant_id)):
+                return result
             variant, _, _, current, _ = snapshot(db, variant_id)
             last = db.execute(
                 "SELECT result FROM play_receipts WHERE variant = ? AND head IS ? ORDER BY rowid DESC LIMIT 1",
@@ -749,6 +751,8 @@ def play_router(library: Library) -> APIRouter:
         response.headers["Cache-Control"] = "no-store"
         digest = sha256(turn.model_dump_json().encode()).hexdigest()
         with library.transaction() as db:
+            if story_view and story_view(db, variant_id):
+                raise HTTPException(409, "Dieser Spielstand wird im Erzählmodus gespielt. Lade die Szene neu.")
             variant, run_id, origin, current, before = snapshot(db, variant_id)
             previous = find_receipt(db, variant_id, turn, digest, current)
             if previous:

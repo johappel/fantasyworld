@@ -142,7 +142,12 @@ def test_invalid_payload(client, changes):
 @pytest.mark.parametrize("path", ["/api/developer", "/api/author"])
 def test_local_access_and_example_views(client, monkeypatch, path):
     headers = {"X-Preview-Code": "nur-test"}
-    assert client.get(path, headers=headers).status_code == 403
+    for value in (None, "", "   "):
+        if value is not None:
+            monkeypatch.setenv("FANTASY_PREVIEW_CODE", value)
+        opened = client.get(path)
+        assert opened.status_code == 200
+        assert opened.headers["cache-control"] == "no-store"
     monkeypatch.setenv("FANTASY_PREVIEW_CODE", "nur-test")
     assert client.get(path).status_code == 403
     assert client.get(path, headers={"X-Preview-Code": "falsch"}).status_code == 403
@@ -157,6 +162,24 @@ def test_local_access_and_example_views(client, monkeypatch, path):
         assert event["id"] == "C6c" and event["empfang"]["Hannah"] == "ungeklärt"
         assert "0,004 USD" in cost["text"]
     assert client.get("/api/variants").json() == []
+
+
+def test_author_documents_are_complete_and_protected(client, monkeypatch):
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    names = ["jona-autorenplan", "jona-staffel", "jona-figuren", "jona-spieltest", "jona-datenmodell"]
+    response = client.get("/api/author/documents", params={"path": "../AGENTS.md"})
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert [item["id"] for item in response.json()] == names
+    for item in response.json():
+        assert item["text"] == (docs / f"{item['id']}.md").read_text(encoding="utf-8")
+    monkeypatch.setenv("FANTASY_PREVIEW_CODE", "nur-test")
+    for headers in ({}, {"X-Preview-Code": "falsch"}):
+        denied = client.get("/api/author/documents", headers=headers)
+        assert denied.status_code == 403
+        assert "Archivarin" not in denied.text
+    allowed = client.get("/api/author/documents", headers={"X-Preview-Code": "nur-test"})
+    assert allowed.status_code == 200
 
 
 def test_corrupt_storage_returns_generic_error_without_leaking_data(tmp_path: Path):
@@ -189,7 +212,7 @@ def test_integrity_failure_returns_generic_error(app_path: Path, tamper: str):
 
 
 def test_no_legacy_routes_or_files(client):
-    for path in ("/", "/prototype.css", "/prototype.js"):
+    for path in ("/", "/prototype.css", "/prototype.js", "/author-docs.js"):
         assert client.get(path).status_code == 200
     for path in ("/api/zustand", "/app.js", "/.env", "/var/stand.json", "/openapi.json"):
         assert client.get(path).status_code == 404

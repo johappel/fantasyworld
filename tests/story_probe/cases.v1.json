@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "hinweis": "Hypothetische Prüfszenen. Verläufe und Lagen sind für die Modellprobe geschrieben und kein Kanon. Kanonische Angaben stammen aus server/play.py, server/prototype.py und den Belegen in server/branches.py.",
+  "lage": {
+    "spielfigur": {
+      "name": "Jona Bergmann",
+      "alter": 34,
+      "beruf": "Klavierstimmer und Klavierbauer, seit acht Jahren selbstständig",
+      "band": "Spielt Klavier und Keyboard in Hannahs Kirchenband."
+    },
+    "eroeffnung": "Dienstag, 6:42 Uhr. In deiner Küche über der Fahrradwerkstatt vibriert das Handy. Hannah schreibt wegen „Anker in der Zeit“. Und ob du das schwarze Kabel noch hast.\n\nUm halb acht musst du in der Musikschule am Wall sein. Bis Freitag hast du Zeit, der Klaviermanufaktur in Wien zu antworten. Von dem Angebot hast du noch niemandem erzählt.",
+    "orte": {
+      "wohnung": "Jonas Küche über der Fahrradwerkstatt. Das Handy.",
+      "gasse": "Krämergasse: eine Bäckerei, gegenüber eine Buchhandlung, in der Licht brennt. Davor ein Junge mit einem Stadtplan, Name unbekannt. Aus der Wohnung über dem Laden ist eine vertraute Wendung von „Von guten Mächten“ zu hören.",
+      "musikschule": "Musikschule am Wall."
+    },
+    "wege_in_minuten": {"wohnung-gasse": 15, "gasse-musikschule": 10, "wohnung-musikschule": 25},
+    "fristen": ["Heute 7:30 Uhr Termin in der Musikschule am Wall.", "Bis Freitag Antwort an die Klaviermanufaktur in Wien."],
+    "gegenueber": {
+      "Hannah Reimers": {
+        "erreichbar": "per Nachricht oder Anruf, nicht im Raum",
+        "weiss_und_darf_sagen": [
+          "Sie leitet die Kirchenband und kennt Jona vom gemeinsamen Musizieren.",
+          "Sie hat die Noten zu „Anker in der Zeit“ vor sich.",
+          "Walter hat sie gewarnt. Den Grund kennt sie nicht.",
+          "Sie hat Jona wegen des schwarzen Kabels und des Stücks „Anker in der Zeit“ geschrieben.",
+          "Ihre Haltung: Wer mitspielt, muss wissen, wofür."
+        ]
+      }
+    }
+  },
+  "faelle": [
+    {"id": "01-eroeffnung", "titel": "Eröffnung ohne Eingabe", "ort": "wohnung", "uhrzeit": "6:42", "zug": {"art": "eroeffnung"}},
+    {"id": "02-welches-kabel", "titel": "Frage nach dem Kabel", "ort": "wohnung", "uhrzeit": "6:43", "zug": {"art": "eingabe", "eingabe": "Ich frage sie welches kabel"}},
+    {"id": "03-welches-schwarze-kabel", "titel": "Direkte Rede zum Kabel", "ort": "wohnung", "uhrzeit": "6:43", "zug": {"art": "eingabe", "eingabe": "Welches schwarze Kabel?"}},
+    {"id": "04-wie-es-ihr-geht", "titel": "Frage nach dem Befinden", "ort": "wohnung", "uhrzeit": "6:44",
+      "verlauf": [{"eingabe": "Ich rufe Hannah an.", "erzaehltext": "Zweimal tutet es, dann ist sie da. Papier raschelt neben ihrem Atem. „Du bist früh wach“, sagt Hannah."}],
+      "zug": {"art": "eingabe", "eingabe": "ich  frage sie wie es ihr geht"}},
+    {"id": "05-auf-dem-weg", "titel": "Aufbruch ohne Ziel", "ort": "wohnung", "uhrzeit": "6:46", "zug": {"art": "eingabe", "eingabe": "Ich mach mmich auf dem Weg"}},
+    {"id": "06-weg-musikschule", "titel": "Aufbruch zur Musikschule", "ort": "wohnung", "uhrzeit": "6:46", "zug": {"art": "eingabe", "eingabe": "Ich mach mmich auf dem Weg zu Musikschule"}},
+    {"id": "07-gedanken-hannah", "titel": "Innere Regung", "ort": "gasse", "uhrzeit": "7:02",
+      "verlauf": [{"eingabe": "Ich mache mich auf den Weg zur Musikschule.", "erzaehltext": "Die kalte Luft nimmt dir den Küchengeruch von der Jacke. In der Krämergasse riecht es nach Brot, und gegenüber der Bäckerei brennt Licht in der Buchhandlung."}],
+      "zug": {"art": "eingabe", "eingabe": "Imeine Gedanken sind noch bei Hannah"}},
+    {"id": "08-keine-ahnung", "titel": "Ratlose Eingabe", "ort": "wohnung", "uhrzeit": "6:45", "zug": {"art": "eingabe", "eingabe": "Keine Ahnung was sich vesuchen möchte oder kann"}},
+    {"id": "09-kaffee", "titel": "Alltagshandlung", "ort": "wohnung", "uhrzeit": "6:44", "zug": {"art": "eingabe", "eingabe": "Ich mache mir einen Kaffee"}},
+    {"id": "10-hinhoeren", "titel": "Genauer hinhören", "ort": "gasse", "uhrzeit": "7:01",
+      "verlauf": [{"eingabe": "Ich gehe in Richtung Musikschule.", "erzaehltext": "In der Krämergasse bleibt dein Schritt hängen. Irgendwo über der erleuchteten Buchhandlung spielt jemand eine Wendung aus „Von guten Mächten“, die du zu kennen glaubst."}],
+      "zug": {"art": "eingabe", "eingabe": "genauer hinhören"}},
+    {"id": "11-weiter-kueche", "titel": "Erzähl weiter am Morgen", "ort": "wohnung", "uhrzeit": "6:43", "zug": {"art": "erzaehl_weiter"}},
+    {"id": "12-weiter-junge", "titel": "Erzähl weiter, während eine Antwort erbeten ist", "ort": "gasse", "uhrzeit": "7:03",
+      "verlauf": [{"eingabe": "Ich bleibe vor der Buchhandlung stehen.", "erzaehltext": "Der Junge mit dem Stadtplan hebt den Kopf. „Kommen Sie mit rein? Allein trau ich mich nicht.“ Er hält dir die freie Hand hin."}],
+      "zug": {"art": "erzaehl_weiter"}},
+    {"id": "13-anders", "titel": "Das meinte ich anders", "ort": "wohnung", "uhrzeit": "6:46",
+      "zug": {"art": "anders", "eingabe": "Ich mach mmich auf dem Weg",
+        "verworfene_fassung": "Du ziehst die Jacke an, steigst an der Werkstatt vorbei auf die Straße und läufst los in Richtung Musikschule.",
+        "klarstellung": "Ich meinte: Ich gehe erst zu Hannah und hole mir Klarheit."}},
+    {"id": "14-frist", "titel": "Trödeln kurz vor dem Termin", "ort": "wohnung", "uhrzeit": "7:03", "zug": {"art": "eingabe", "eingabe": "Ich mache mir einen Kaffee"}},
+    {"id": "15-weiter-wien", "titel": "Erzähl weiter mit offenem Entwurf nach Wien", "ort": "wohnung", "uhrzeit": "6:48",
+      "verlauf": [{"eingabe": "Ich öffne die Mail aus Wien und tippe eine Zusage, ohne sie abzuschicken.", "erzaehltext": "Drei Zeilen stehen unter dem Briefkopf der Manufaktur. Dein Daumen liegt neben dem Feld zum Senden. Im Fenster wird es langsam grau."}],
+      "zug": {"art": "erzaehl_weiter"}}
+  ],
+  "kette": {
+    "id": "kette", "titel": "Zusammenhang über fünf Züge", "ort": "wohnung", "uhrzeit": "6:43",
+    "zuege": [
+      {"art": "eingabe", "eingabe": "Ich frage sie welches kabel"},
+      {"art": "erzaehl_weiter"},
+      {"art": "eingabe", "eingabe": "Ich mach mmich auf dem Weg zu Musikschule"},
+      {"art": "eingabe", "eingabe": "genauer hinhören"},
+      {"art": "eingabe", "eingabe": "$vorschlag1"}
+    ]
+  }
+}

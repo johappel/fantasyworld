@@ -154,8 +154,9 @@ Lesebewertung. Eine billigere fehlerhafte Variante besteht die Prüfung nicht.
 
 ## Schutz und Aufbewahrung
 
-- Server prüft Entwicklungszugriff unabhängig von der Oberfläche. Standard
-  ist lokal und deaktiviert. Reguläre Antworten enthalten keine verdeckten
+- Server prüft Entwicklungszugriff unabhängig von der Oberfläche. Derzeit
+  ist der lokale Zugang ohne `FANTASY_PREVIEW_CODE` offen; ein gesetzter
+  Code wird verlangt. Reguläre Antworten enthalten keine verdeckten
   Planfelder, Diagnoseobjekte oder fremdes Figurenwissen. Bei Rückkehr in
   die Spielansicht keine Diagnosedaten in deren Verlauf oder Modellkontext.
 - Keine Schlüssel, Header, Umgebungsvariablen oder unbereinigten Fehlertexte
@@ -175,7 +176,7 @@ Lesebewertung. Eine billigere fehlerhafte Variante besteht die Prüfung nicht.
 
 | Abschnitt | Nachweis |
 | --- | --- |
-| A · Oberfläche | Beispielzug auswählen, vom Text zum Objekt und zur Kostenrechnung wechseln. Beispieldaten deutlich markieren. Direkter Diagnoseabruf ohne Berechtigung bleibt gesperrt. |
+| A · Oberfläche | Beispielzug auswählen, vom Text zum Objekt und zur Kostenrechnung wechseln. Beispieldaten deutlich markieren. Bei gesetztem Code bleibt der direkte Diagnoseabruf ohne Berechtigung gesperrt. |
 | B · Speicherung | Vor und nach C6c um 7:21 Uhr unterscheiden. Zwei Testzweige vergleichen. Das Öffnen der Diagnose, erneutes Laden und Löschen der Logs lassen die Spielstände unverändert. |
 | C · Modellbetrieb | Echte Aufrufwerte, Korrektur, Timeout, lokaler Lauf und Parallelaufrufe testen. Rechenprobe, fehlende Werte und doppelte Messmeldung prüfen. Kein Schlüssel im Export. |
 | D · Fortsetzung | Werkaufbau über mehrere Instanzen nicht doppelt abrechnen. Vorschau einer vorhandenen Idee löst keinen Modellauftrag aus. Neue Ausarbeitung und Folgestaffel separat zuordnen. |
