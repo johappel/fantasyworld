@@ -130,11 +130,61 @@ input:read-only, textarea:read-only { background: #f2f1e9 }
 .author-plan summary { cursor: pointer; font-weight: 600 }
 .author-plan h3 { margin-top: 1.1rem }
 #author-status:empty { display: none }
+.play-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, 30%);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: start;
+}
+.play-context.panel { padding: clamp(1.25rem, 3vw, 2rem); margin-top: 0 }
+.play-context h2 { font-size: 1.5rem }
+.play-context .play-character { margin-block: .35rem 1rem; font: 1.25rem/1.3 var(--serif) }
+.play-position { margin-block: .9rem 1.2rem }
+.play-position > div, .play-context > details { border-top: 1px solid var(--line); padding-block: .65rem }
+.play-context summary { color: var(--pine); cursor: pointer; font-weight: 600 }
+.play-context .facts { grid-template-columns: 1fr; gap: .3rem }
+.play-reading-head { display: flex; justify-content: space-between; align-items: baseline; gap: .7rem; flex-wrap: wrap }
+.play-reading-head h2 { margin: 0 }
+.play-jump { color: var(--pine); text-decoration: underline; text-underline-offset: .2em; font-size: .88rem; padding-block: .35rem }
+.play-prose { font: clamp(1.12rem, 1.75vw, 1.25rem)/1.68 var(--serif); color: #263d36 }
+.play-prose h3, .play-turn-head {
+  margin: 0 0 .45rem;
+  font: 700 .78rem/1.55 "Segoe UI", sans-serif;
+}
+.play-prose h3 { margin-top: 1.6rem; color: #885629 }
+.play-chronicle { padding: 0; margin: 1.35rem 0 0; list-style: none }
+.play-chronicle:empty { display: none }
+.play-turn { border-top: 1px solid var(--line); padding: 1.3rem 0; margin: 0; scroll-margin-block: 1rem }
+.play-turn-head { display: flex; justify-content: space-between; gap: .7rem; color: var(--muted) }
+.play-turn .play-input {
+  margin: 0 0 1.1rem;
+  padding: .65rem .85rem;
+  border-left: 3px solid #6b947e;
+  background: #edf1e8;
+  white-space: pre-wrap;
+}
+.play-response {
+  margin-block: 1.25rem;
+  padding: .9rem 1rem;
+  border-radius: 8px;
+  background: #f3ead7;
+  color: #493416;
+  scroll-margin-block: 1rem;
+}
+.play-response h3 { margin: 0; font: 600 1rem/1.45 "Segoe UI", sans-serif }
+.play-response p { margin-block: .5rem 0 }
+.play-response .play-input { white-space: pre-wrap }
+.play-form { margin-top: 1.3rem; padding-top: 1.25rem; border-top: 1px solid var(--line) }
+.play-form label { font-size: 1.05rem; color: var(--ink) }
+.play-form p { margin-block: .45rem }
+.play-form .actions { margin-block: .85rem 0 }
+#play-progress:empty { display: none }
 @media (max-width: 850px) {
   .hero { grid-template-columns: 1fr }
   .hero-art { grid-row: 1; height: clamp(215px, 52vw, 370px); background-position: center 62% }
   .hero-copy { padding: 1.8rem }
   .author-workspace { grid-template-columns: 1fr }
+  .play-layout { grid-template-columns: 1fr }
 }
 @media (max-width: 625px) {
   .topbar { justify-content: center; padding-block: 1rem; flex-direction: column; gap: .75rem }

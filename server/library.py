@@ -85,6 +85,10 @@ class StartConflict(Exception):
     """Der Startauftrag ist bereits einem anderen Entwurf zugeordnet."""
 
 
+class UnknownVariant(Exception):
+    """Die angeforderte Regalvariante fehlt."""
+
+
 def encode(model: BaseModel) -> str:
     return json.dumps(model.model_dump(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
@@ -171,6 +175,14 @@ class Library:
     def load_journal(self, variant_id: str) -> dict | None:
         with self.transaction() as db:
             return self._variant_journal(db, variant_id)[2]
+
+    def play_snapshot(self, db: sqlite3.Connection, variant_id: str) -> tuple[Variant, str, dict, dict | None]:
+        row = db.execute(_SELECT + " WHERE variants.id = ?", (variant_id,)).fetchone()
+        if row is None:
+            raise UnknownVariant
+        variant = self.restore(row)
+        run_id, origin, current = self._variant_journal(db, variant_id)
+        return variant, run_id, origin, current
 
     def append_journal(
         self, variant_id: str, expected_head: str | None, request_id: str, event: dict, *,

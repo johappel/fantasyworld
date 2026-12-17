@@ -1,0 +1,7 @@
+[
+ "gerettet|retten|rettet|in Sicherheit",
+ "verspr|gesichert",
+ "verpasst|ahnst|nicht wissen|zu spät",
+ "\\b(Rat|Sorge|hoffst|fühlst)\\b",
+ "\\b(the|you|since)\\b"
+]

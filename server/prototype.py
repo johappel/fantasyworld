@@ -1,4 +1,4 @@
-"""Stufe A für eine lokale Einzelperson. Keine Verbindung zu Spielständen I–III."""
+"""Lokale Bibliothek und freies Spiel für eine Einzelperson."""
 
 import json
 import os
@@ -11,7 +11,9 @@ from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from server.branches import author_branches
-from server.library import Character, Library, LibraryError, RequestId, StartConflict, Variant, WorkSnapshot
+from server import journal
+from server.library import Character, Library, LibraryError, RequestId, StartConflict, UnknownVariant, Variant, WorkSnapshot
+from server.play import ModelUnavailable, play_router
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -92,7 +94,8 @@ def check(draft: Draft, cast: dict):
         "errors": errors,
         "notes": [
             "Die Prüfung umfasst Pflichtfelder, Rollenbindung und den Status der Vorgeschichte. "
-            "Freitexte werden nicht inhaltlich geprüft. Die Lesetexte sind vorbereitet."
+            "Freitexte werden nicht inhaltlich geprüft. Die Prologe sind vorbereitet. "
+            "Für freie Spielzüge braucht die App ein lokales Modell über Ollama."
         ],
     }
 
@@ -112,10 +115,31 @@ def create_app(db_path: Path):
     cast = {person.id: person.model_dump() for person in snapshot.characters}
     library = Library(db_path, snapshot)
     app.include_router(author_branches(library, require_preview))
+    app.include_router(play_router(library))
+
+    @app.exception_handler(UnknownVariant)
+    async def unknown_variant(request: Request, error: UnknownVariant):
+        return JSONResponse({"detail": "Diese Regalvariante fehlt."}, status_code=404)
+
+    @app.exception_handler(ModelUnavailable)
+    async def unavailable_model(request: Request, error: ModelUnavailable):
+        return JSONResponse(
+            {"detail": "Das lokale Modell ist gerade nicht verfügbar. Dein Spielstand ist unverändert."},
+            status_code=503, headers={"Cache-Control": "no-store"},
+        )
+
+    @app.exception_handler(journal.JournalError)
+    async def unavailable_journal(request: Request, error: journal.JournalError):
+        return JSONResponse(
+            {"detail": "Die bestätigte Chronik konnte nicht geprüft oder gespeichert werden."},
+            status_code=503, headers={"Cache-Control": "no-store"},
+        )
 
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, error: RequestValidationError):
         # FastAPI würde andernfalls den beanstandeten Freitext mit zurückgeben.
+        if request.url.path.endswith("/play"):
+            return JSONResponse({"detail": "Bitte prüfe die Angaben zum Spielzug."}, status_code=422)
         return JSONResponse({"detail": "Bitte prüfe die Angaben im Charakterbogen."}, status_code=422)
 
     @app.exception_handler(LibraryError)
@@ -211,7 +235,8 @@ def create_app(db_path: Path):
                 {"title": "Kostenrechnung · Rechenbeispiel", "text": (
                     "Fiktiver Tarif je Million Tokens. 2.000 Eingabetokens × 1 USD / 1 Mio. "
                     "+ 500 Ausgabetokens × 4 USD / 1 Mio. = 0,004 USD. "
-                    "Keine Messung. Die lokale Vorschau ruft kein Modell auf."
+                    "Keine Messung. Die vorbereitete Werkvorschau und die Prologe rufen kein Modell auf. "
+                    "Freie Spielzüge nutzen das lokale Modell über Ollama."
                 )},
             ],
         }

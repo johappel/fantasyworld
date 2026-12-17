@@ -1,11 +1,9 @@
 # Prüfplan für Speichern und freies Spiel
 
-**Stand 16. Dezember 2026.** Der [Hauptplan](spielarchitektur.md) legt die
-Bauabschnitte fest. Von den beiden am 13. Dezember genehmigten Prüfungen
-ist die Modellevaluation offen. Für die Speicherung bis zum Prolog liegt
-eine gesonderte Freigabe vor, siehe [ADR 0007](adr/0007-regal.md).
-Die Prüffreigaben umfassen weder den Bau von B oder C noch externe
-Modellaufrufe, Migrationen oder Änderungen laufender Spielstände.
+**Stand 17. Dezember 2026.** Der [Hauptplan](spielarchitektur.md) legt die
+Bauabschnitte fest. Auf die Speicherprobe folgten die Freigaben für die
+Bibliothek, die Testzweige und das [lokale freie Spiel](adr/0009-freies-spiel.md).
+Externe Modellaufrufe und Migrationen sind davon ausgenommen.
 Alle folgenden Szenen sind hypothetische Prüffälle außerhalb des Kanons.
 
 ## Vor B · Isolierter Offline-Test
@@ -64,8 +62,8 @@ Perspektiven. Der Browserdurchlauf mit temporärer Datenbank zeigte vor C6c
 Hannahs Frage und nach dem Bestätigen zusätzlich Elisabeths Bitte.
 Ausblenden und Wiederholen änderten den Stand nicht. Der Neustart am
 Ausgangsschnitt ergab zwei getrennte Zweige vor und nach der Bitte.
-Die Abnahme gilt für die acht Belege der Chatprobe. Freie Antworten,
-beliebige Zwischenzeiten und spätere Episoden sind weiterhin offen.
+Die Abnahme gilt für die acht Belege der Chatprobe. Freie Antworten im
+Autorentest, beliebige Zwischenzeiten und spätere Episoden bleiben offen.
 
 **Für weitere Spielzüge noch zu entscheiden** sind Zeitauflösung und
 Konkurrenz gleichzeitiger Handlungen sowie die Ablage künftiger Plandaten
@@ -75,13 +73,67 @@ stoppen. Eine nachgeholte Erzählung darf keinen zweiten Aufbruch auslösen.
 
 ## Vor C · Lokale Modellevaluation
 
+Die vorliegende PipSqueak-Auswertung vom 16. Dezember berichtet von
+erfundenen Handlungen und Fehlern bei der Neuplanung. Sie reicht für
+eine Übernahme dieses Modells in die Spielsteuerung nicht aus.
+
 [PipSqueak 3 über Ollama](https://ollama.com/coolc4228/pipsqueak3) mit
 angepasstem Modelfile, getrennten Kontexten der [Modellrollen](modellrollen.md)
 und ausgeschalteter Sprachausgabe prüfen. Deutsche Dialoge, Figurenstimmen,
 Absichtsdeutung, strukturierte Vorschläge, Wissensgrenzen, Neuplanung und
 Antwortzeiten einzeln bewerten. Überlagert der Systemprompt die Figuren?
 Erfindet das Modell eine Handlung oder Zusage? Die folgenden Fälle liefern
-Vergleichsmaterial für die Evaluation. Freies Spielen braucht eigene Freigabe.
+Vergleichsmaterial für die Evaluation.
+
+### Erprobung des freien Spiels am 17. Dezember 2026
+
+Für den [ersten Abschnitt von C](adr/0009-freies-spiel.md) liefen die
+Modellaufrufe ausschließlich lokal über Ollama 0.40.23 auf einem Rechner
+mit RTX 5070 Ti und RTX 4060 Ti. Die erste Modellwahl
+`gemma4:12b-it-q4_K_M` scheiterte auf diesem System an langen Wartezeiten.
+Das Laden dauerte in einer Probe rund 54 Sekunden. Auch anschließend
+brachen zwei Anfragen ab. Die Ursache ist nicht abschließend geklärt.
+
+Für das freie Spiel verwenden wir `granite4.2:8b` (Q4_K_M, Kennung `f586c02fdecd`),
+4096 Kontexttokens, Temperatur 0 und höchstens 200 Ausgabetokens je
+Anfrage. Die eingesetzten [Rollenaufträge](../server/prompts/) sind Absicht
+v2, Figur v3 und Dialogprüfung v2. In einem frühen Test rechnete das Modell
+sieben Tage in 7200 Minuten um. Die App rechnet deshalb jetzt selbst mit
+Anzahl und Einheit. Bei gewöhnlichen Fragen lässt das Antwortformat keine
+Annahme einer Einladung zu.
+
+Ein Durchlauf über die Spiel-API mit geladenem Modell und temporärer
+Datenbank ergab die folgenden Einzelmessungen. Die Antwort kommt als
+Ganzes. Der lokale Testmitschnitt liegt unter
+`var/model_eval/granite42-stufe-c-app-final.jsonl` außerhalb des Repositories.
+
+| Versuch | Ergebnis | Dauer |
+| --- | --- | ---: |
+| Nach der Suche fragen | Der Junge nennt seine vermisste Schwester. | 3,84 s |
+| Nach dem Namen fragen | Er stellt sich als Emil vor. | 3,43 s |
+| Nach dem Druckdatum des Plans fragen | Die Figur erklärt, dass sie es nicht weiß. | 3,53 s |
+| Straße zeichnen | Beginn einer Skizze, keine Änderung des Stadtplans. | 1,71 s |
+| Zwei Stunden warten | Die App fragt vor dem Zeitsprung nach. | 1,74 s |
+| Sieben Tage warten | Die App fragt nach sieben Tagen, die Uhr steht weiter bei vier verstrichenen Minuten. | 1,65 s |
+
+Im Browser lief eine eigene Variante mit Jona. Der Weg in die Gasse
+dauerte 15 Spielminuten. Die Figur antwortete auf die Fragen nach Suche
+und Namen. Eine Einladung blieb bis zur gesonderten Bestätigung offen.
+Der Halt vor dem Sieben-Tage-Sprung blieb nach Neuladen erhalten. In dieser
+Zwischenfassung stand nach der Vorstellung noch „Junge mit dem Stadtplan“
+in der Anzeige. Die korrigierte Namensfreigabe wurde anschließend über die
+Spiel-API geprüft. Nach zehn langen gespeicherten Gesprächsbeiträgen
+antwortete Granite in 3,66 Sekunden auf eine weitere Frage. Alle elf Züge
+blieben in der Chronik. Für den Modellkontext werden aus den letzten acht
+Aussagen ganze Einträge bis zu einem Budget von 1000 UTF-8-Bytes ausgewählt.
+Dadurch können frühere Details in einer späteren Antwort fehlen.
+
+Die Stichprobe erlaubt keine Aussage zum 95. Perzentil. Ein früher Versuch
+mit kaltem Granite überschritt 15 Sekunden. Die Messziele für Kaltstart,
+Dauerbetrieb, Ressourcenverbrauch und eine ganze Spielstunde bleiben offen.
+In einer Probe wurde eine Einladung an einen anderen Ort als gewöhnliche
+Rede erkannt. Auch eine zweite Modellprüfung kann irren. Eine Abnahme
+der Figurenstimmen durch den Projektverantwortlichen steht noch aus.
 
 ### Lesefluss am Markt
 

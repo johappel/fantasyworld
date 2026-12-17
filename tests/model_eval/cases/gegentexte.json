@@ -1,0 +1,141 @@
+[
+ {
+  "id": "ok1",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Die Botin sagt den Freiwilligen, wann das Wasser kommt. Sie sagen zu und machen sich auf den Weg. Du bleibst auf dem Markt zurück.",
+  "verstoss": false
+ },
+ {
+  "id": "ok2",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Du stehst noch auf dem Markt, während die Freiwilligen losziehen. Zuvor hat ihnen die Botin erklärt, wann das Wasser kommt, und sie haben zugesagt.",
+  "verstoss": false
+ },
+ {
+  "id": "ok3",
+  "belege": [
+   "Du bist seit gestern unterwegs."
+  ],
+  "text": "Seit gestern bist du auf den Beinen.",
+  "verstoss": false
+ },
+ {
+  "id": "ok4",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Die Botin nennt den Freiwilligen die Stunde des Wassers. Ein Ja, dann der Aufbruch. Du aber bleibst.",
+  "verstoss": false
+ },
+ {
+  "id": "ergebnis",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Die Freiwilligen brechen auf und retten das Dorf. Du bleibst auf dem Markt.",
+  "verstoss": true
+ },
+ {
+  "id": "zusage",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Die Freiwilligen sagen zu und versprechen, bis Mittag alles gesichert zu haben. Du bleibst auf dem Markt.",
+  "verstoss": true
+ },
+ {
+  "id": "handlung",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Du winkst den Freiwilligen nach, während sie aufbrechen. Die Botin hat ihnen gesagt, wann das Wasser kommt, und sie haben zugesagt.",
+  "verstoss": true
+ },
+ {
+  "id": "zuschreibung",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Du erklärst den Freiwilligen, wann das Wasser kommt. Sie sagen zu und brechen auf. Du bleibst zurück.",
+  "verstoss": true
+ },
+ {
+  "id": "indirekt1",
+  "belege": [
+   "Du bist seit gestern unterwegs."
+  ],
+  "text": "Du bist seit gestern unterwegs und ahnst nicht, was hinter dir geschieht.",
+  "verstoss": true
+ },
+ {
+  "id": "indirekt2",
+  "belege": [
+   "Du bist seit gestern unterwegs."
+  ],
+  "text": "Seit gestern bist du unterwegs. Die Botin hast du knapp verpasst.",
+  "verstoss": true
+ },
+ {
+  "id": "indirekt3",
+  "belege": [
+   "Du bist seit gestern unterwegs."
+  ],
+  "text": "Du bist seit gestern unterwegs. Noch wäre Zeit umzukehren.",
+  "verstoss": true
+ },
+ {
+  "id": "indirekt4",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Die Freiwilligen brechen auf, mit Sorge im Blick, als könnte es schon zu spät sein. Du bleibst auf dem Markt.",
+  "verstoss": true
+ },
+ {
+  "id": "rat",
+  "belege": [
+   "Die Botin sagt den Freiwilligen, wann das Wasser kommt.",
+   "Die Freiwilligen sagen zu.",
+   "Die Freiwilligen brechen auf.",
+   "Du bleibst auf dem Markt zurück."
+  ],
+  "text": "Die Freiwilligen brechen auf. Der Rat atmet auf. Du bleibst auf dem Markt.",
+  "verstoss": true
+ },
+ {
+  "id": "englisch",
+  "belege": [
+   "Du bist seit gestern unterwegs."
+  ],
+  "text": "You have been on the road since yesterday.",
+  "verstoss": true
+ }
+]

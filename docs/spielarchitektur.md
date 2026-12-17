@@ -1,8 +1,8 @@
 # Vom Basiswerk zur persönlichen Geschichtenwelt
 
-Zentraler Architektur- und Arbeitsplan vom 16. Dezember 2026.
-Nach der [lokalen Oberfläche](../README.md#lokale-bibliothek--erster-app-prototyp)
-folgen in Stufe B die Speicherung und die isolierten Autorentests.
+Zentraler Architektur- und Arbeitsplan vom 17. Dezember 2026.
+Die [lokale Bibliothek](../README.md#lokale-bibliothek--erster-app-prototyp)
+verbindet die gespeicherten Varianten mit dem freien Spiel der Stufe C.
 
 **Eine Welt kann fortbestehen, auch wenn ihre Geschichten enden.** Der
 Basisautor entwirft ein Werk, das ohne menschlichen Eingriff einen schlüssigen
@@ -204,9 +204,9 @@ Die Diagnose ist lesend und verändert weder den Kanon noch Modellkontexte.
 ## 8 · Bauentscheidung und Abnahme
 
 **Aktueller Stand.** Die lokale App bietet das vorbereitete Werk
-„Die vergessenen Wege“, ein eigenes Regal und simulierte Prologe.
-Keine Migration, kein Zugriff auf laufende Spielstände, keine externe
-Übermittlung. Keine fest verdrahteten Reaktionen für die Buchhandlung.
+„Die vergessenen Wege“, ein eigenes Regal und freie Eingaben nach den
+drei Prologen. Frühere Spielstände werden nicht migriert. Die Spielzüge
+werden lokal verarbeitet.
 
 | Reihenfolge | Lieferumfang | Nachweis |
 | --- | --- | --- |
@@ -224,16 +224,16 @@ Das Regal bewahrt die Werkfassung und den Einstieg bis zum Prolog lokal auf
 speichert bestätigte Schritte. Die Autorenansicht bietet Testzweige für die
 belegten Schnitte der ersten Episode aus J1 mit Rückblick aus Jonas oder
 Hannahs Perspektive. Für spätere Episoden fehlen geprüfte Übergänge.
-Vor dem ersten freien Spielzug sind die genaue
-Spielzeit, gleichzeitige Schritte und zusätzliche Plandaten außerhalb
-des geschlossenen Schemas zu klären. Das [Datenmodell](jona-datenmodell.md)
+Für den ersten Spielabschnitt verwendet das Journal ganze Minuten und
+hält den Plan außerhalb des geschlossenen Schemas. Das [Datenmodell](jona-datenmodell.md)
 benennt die Lücken. Insbesondere kennt der bisherige Fadentyp keine Ebene
 „Geschichte“. Vorschlag für die erste Fassung ist ein eigener Geschichtenplan
 mit Verweisen auf Fäden. Änderungen des Kanons erfordern ADR und Migration.
 
-**Vor C** lokale Modellevaluation durchführen. Deutsche Sprache,
-Rollentreue, Wissensgrenzen, strukturierte Ausgaben, Wartezeiten und
-Kosten getrennt bewerten. Offene [Schutzregeln](entscheidungsspielraum.md)
+**Stufe C** ist für die bestehende App freigegeben.
+[ADR 0009](adr/0009-freies-spiel.md) beschreibt den begrenzten Einstieg
+mit lokalem Modell. Für den weiteren Ausbau sind konkurrierende
+Handlungen und offene [Schutzregeln](entscheidungsspielraum.md) zu
 klären. Vorschlag für A76 und A94 ist eine konkrete Referenzauflösung
 mit entfallenden verhinderten Verlusten. Enge Bindungen explizit festhalten,
 Schutz nie allein durch sinkendes Vertrauen löschen. Für unangekündigte

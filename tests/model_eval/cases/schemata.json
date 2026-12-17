@@ -1,0 +1,184 @@
+{
+ "absicht": {
+  "type": "object",
+  "properties": {
+   "ziel": {
+    "type": "string"
+   },
+   "versuch": {
+    "type": "string"
+   },
+   "adressaten": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "bedingungen": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "zeit": {
+    "type": "string",
+    "enum": [
+     "keine",
+     "kurz",
+     "ausdruecklich",
+     "unklar"
+    ]
+   },
+   "dauer": {
+    "type": "string"
+   },
+   "nachfragen": {
+    "type": "boolean"
+   },
+   "rueckfrage": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "ziel",
+   "versuch",
+   "adressaten",
+   "bedingungen",
+   "zeit",
+   "dauer",
+   "nachfragen",
+   "rueckfrage"
+  ],
+  "additionalProperties": false
+ },
+ "figur": {
+  "type": "object",
+  "properties": {
+   "entscheidung": {
+    "type": "string",
+    "enum": [
+     "zustimmen",
+     "ablehnen",
+     "bedingt",
+     "handeln",
+     "offen",
+     "nur_reden"
+    ]
+   },
+   "handlung": {
+    "type": "string"
+   },
+   "rede": {
+    "type": "string"
+   },
+   "grund": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "entscheidung",
+   "handlung",
+   "rede",
+   "grund"
+  ],
+  "additionalProperties": false
+ },
+ "regie": {
+  "type": "object",
+  "properties": {
+   "auswahl": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "halt": {
+    "type": "boolean"
+   }
+  },
+  "required": [
+   "auswahl",
+   "halt"
+  ],
+  "additionalProperties": false
+ },
+ "planung": {
+  "type": "object",
+  "properties": {
+   "entwicklungen": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "was": {
+       "type": "string"
+      },
+      "ursachen": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "frist": {
+       "type": "string"
+      },
+      "voraussetzungen": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "folgen": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "was",
+      "ursachen",
+      "frist",
+      "voraussetzungen",
+      "folgen"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "gestrichen": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "offen": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  },
+  "required": [
+   "entwicklungen",
+   "gestrichen",
+   "offen"
+  ],
+  "additionalProperties": false
+ },
+ "pruefung": {
+  "type": "object",
+  "properties": {
+   "verstoss": {
+    "type": "boolean"
+   },
+   "stelle": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "verstoss",
+   "stelle"
+  ],
+  "additionalProperties": false
+ }
+}

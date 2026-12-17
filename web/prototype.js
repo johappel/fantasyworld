@@ -63,7 +63,7 @@ function shelf() {
       <span class="eyebrow">Geschichte ${index + 1}</span>
       <strong>${escapeText(character.name)}</strong>
       <span>${escapeText(title)}</span>
-      <span class="link">Prolog lesen →</span>
+      <span class="link">Geschichte öffnen →</span>
     </button>`).reverse().join("");
   display(heading("Mein Bücherregal") + `
     <article class="hero">
@@ -149,7 +149,7 @@ function sheet() {
   display(back("roles", "Zur Figurenwahl") + heading("Charakterbogen", work.title) + `
     <form class="panel" autocomplete="off">
       <h2>Deine Figur</h2>
-      <p>Verwende erfundene Angaben. Wenn du die Geschichte beginnst, werden Charakterbogen und Prolog dauerhaft auf dem lokalen Server gespeichert. Alle Browser mit Zugriff auf diesen Server teilen sich das Regal.</p>
+      <p>Verwende erfundene Angaben. Charakterbogen, Prolog und Spielzüge werden auf dem lokalen Server gespeichert. Alle Browser mit Zugriff auf diesen Server teilen sich das Regal.</p>
       ${person ? `<p>Das Werk legt Name, Alter und Beruf bereits fest.</p>
         <ul>${person.facts.map(text => `<li>${escapeText(text)}</li>`).join("")}</ul>` :
         "<p>Erfinde eine Person für diese Geschichte. Felder mit * sind erforderlich.</p>"}
@@ -272,16 +272,192 @@ function review() {
   });
 }
 
-function story(variant) {
-  const {title, character, opening} = variant;
-  display(back() + heading(title, "Beispielprolog") + `
+function story({title, character, opening}, play, path) {
+  const version = routeVersion;
+  const labels = {
+    bereit: "Bereit zum Spielen",
+    bestaetigt: "Zug gespeichert",
+    klaerung: "Rückfrage",
+    kontakt_bestaetigen: "Bestätigung erforderlich",
+    absprache_bestaetigen: "Absprache zur Bestätigung",
+    schutz: "Zug angehalten"
+  };
+  const confirmations = [
+    {token: "contact_token", field: "confirm_contact", label: "Bekanntschaft bestätigen"},
+    {token: "agreement_token", field: "confirm_agreement", label: "Absprache bestätigen"},
+    {token: "time_token", field: "confirm_time", label: "Zeit verstreichen lassen"}
+  ];
+  let state = play;
+  let pending;
+  let busy = false;
+  let action;
+  display(back() + heading(title, "Lokales Spiel") + `
+    <div class="play-layout">
+      <article class="panel play-reading" aria-labelledby="chronicle-title">
+        <div class="play-reading-head">
+          <h2 id="chronicle-title">Deine Geschichte</h2>
+          <button type="button" class="play-jump">Zum Eingabefeld ↓</button>
+        </div>
+        <section class="play-prose" aria-label="Prolog">
+          <h3>Prolog</h3>
+          ${paragraphs(opening)}
+        </section>
+        <ol class="play-chronicle" id="play-chronicle" aria-label="Gespeicherte Spielzüge"></ol>
+        <div class="play-response" id="play-response" tabindex="-1" hidden></div>
+        <form class="play-form" autocomplete="off">
+          <label for="play-text">Was tust oder sagst du?</label>
+          <p class="meta" id="play-help"></p>
+          <textarea id="play-text" name="text" rows="4" maxlength="2000"
+                    aria-describedby="play-help" required></textarea>
+          <div class="actions">
+            <button type="submit" class="primary">Zug senden</button>
+            <button type="button" class="secondary" id="play-confirm" hidden></button>
+          </div>
+          <p class="meta" id="play-progress" role="status"></p>
+          <p class="error" id="play-error" role="alert" hidden></p>
+        </form>
+      </article>
+      <aside class="panel play-context" aria-labelledby="play-context-title">
+        <h2 id="play-context-title">Dein Spielstand</h2>
+        <p class="play-character">${escapeText(character.name)}</p>
+        <dl class="play-position" id="play-position"></dl>
+        <details><summary>Charakterbogen ansehen</summary>${facts(character)}</details>
+        <details>
+          <summary>Über diese Spielprobe</summary>
+          <p>Der Server verarbeitet deine Züge mit einem lokalen Modell in Ollama. Alle Personen mit Zugang zu diesem Server teilen das Bücherregal. Verwende erfundene Angaben.</p>
+          <p>Die Spielprobe deckt einen begrenzten Abschnitt ab. Die Spielzeit vergeht durch bestätigte Züge.</p>
+        </details>
+      </aside>
+    </div>`);
+  const form = app.querySelector(".play-form");
+  const input = form.elements.text;
+  const send = form.querySelector('[type="submit"]');
+  const confirm = form.querySelector("#play-confirm");
+  const help = form.querySelector("#play-help");
+  const progress = form.querySelector("#play-progress");
+  const errorNote = form.querySelector("#play-error");
+  const response = app.querySelector("#play-response");
+  const chronicle = app.querySelector("#play-chronicle");
+  const position = app.querySelector("#play-position");
+  app.querySelector(".play-jump").onclick = () => input.focus();
+
+  function renderPlay() {
+    chronicle.innerHTML = state.chronicle.map(entry => `
+      <li class="play-turn" tabindex="-1">
+        <div class="play-turn-head"><span>Dein Zug</span><span>${escapeText(entry.time_label)}</span></div>
+        <p class="play-input">${escapeText(entry.input)}</p>
+        <div class="play-prose" aria-label="Erzählung">${paragraphs(entry.text)}</div>
+      </li>`).join("");
+    const showResponse = !["bereit", "bestaetigt"].includes(state.status);
+    action = state.pending_input ? confirmations.find(item => state[item.token]) : undefined;
+    response.hidden = !showResponse;
+    response.innerHTML = showResponse
+      ? `<h3>${labels[state.status]}</h3>${paragraphs(state.text)}${action
+        ? `<p class="play-input"><strong>Dein Zug</strong><br>${escapeText(state.pending_input)}</p>` : ""}` : "";
+    const figures = state.visible_figures.map(figure => figure.name).join(", ");
+    const contacts = state.available_contacts.map(contact => contact.name).join(", ");
+    const fields = [
+      ["Status", labels[state.status]],
+      ["Spielzeit", state.time_label],
+      ["Szene", state.scene],
+      ["Figuren vor Ort", figures],
+      ["Telefonkontakte", contacts]
+    ];
+    position.innerHTML = fields.filter(([, value]) => value).map(([label, value]) =>
+      `<div><dt>${label}</dt><dd>${escapeText(value)}</dd></div>`).join("");
+    help.textContent = state.status === "klaerung"
+      ? "Beantworte die Rückfrage im nächsten Zug. Formuliere den ganzen Zug mit der Ergänzung."
+      : "Beschreibe frei, was deine Figur versucht, sagt oder beobachtet. Bis zu 2.000 Zeichen.";
+    confirm.hidden = !action;
+    confirm.textContent = action?.label || "";
+  }
+
+  function updateControls() {
+    input.readOnly = busy || Boolean(pending);
+    send.disabled = busy;
+    send.formNoValidate = Boolean(pending);
+    send.textContent = busy ? "Zug wird geprüft …" : pending ? "Erneut versuchen" : "Zug senden";
+    confirm.disabled = busy || Boolean(pending);
+  }
+
+  async function sendTurn(confirmation) {
+    if (busy) return;
+    if (!pending) {
+      if (confirmation && !action) return;
+      const text = confirmation ? state.pending_input : input.value.trim();
+      if (!text) {
+        input.setCustomValidity("Bitte gib einen Zug ein.");
+        input.reportValidity();
+        return;
+      }
+      pending = {text, expected_head: state.head, request_id: crypto.randomUUID()};
+      if (confirmation) pending[action.field] = state[action.token];
+    }
+    busy = true;
+    updateControls();
+    errorNote.hidden = true;
+    progress.textContent = "Der Zug wird geprüft. Das lokale Modell kann beim ersten Start etwas länger brauchen.";
+    try {
+      const next = await request(path, pending);
+      if (version !== routeVersion) return;
+      input.value = next.status === "klaerung" ? next.pending_input || pending.text : "";
+      pending = undefined;
+      state = next;
+      progress.textContent = labels[state.status] || "";
+      renderPlay();
+      const target = response.hidden ? chronicle.lastElementChild : response;
+      (target || input).focus();
+    } catch (error) {
+      if (version !== routeVersion) return;
+      if (error.status === 409) {
+        try {
+          const current = await request(path);
+          if (version !== routeVersion) return;
+          input.value = pending.text;
+          pending = undefined;
+          state = current;
+          renderPlay();
+          errorNote.textContent = "Der Spielstand hat sich geändert. Lies den aktuellen Verlauf und entscheide dann über deinen nächsten Zug.";
+          (response.hidden ? chronicle.lastElementChild || input : response).focus();
+        } catch {
+          errorNote.textContent = "Der aktuelle Spielstand konnte nicht geladen werden. Versuche es erneut.";
+        }
+      } else if (error instanceof RequestError && (error.status < 500 ||
+          (error.status === 503 && error.message.startsWith("Das lokale Modell")))) {
+        pending = undefined;
+        errorNote.textContent = error.message;
+      } else {
+        errorNote.textContent = "Der Server hat den Zug noch nicht bestätigt. Mit „Erneut versuchen“ prüfst du denselben Zug.";
+      }
+      progress.textContent = "";
+      errorNote.hidden = false;
+    } finally {
+      busy = false;
+      updateControls();
+    }
+  }
+
+  form.onsubmit = event => {
+    event.preventDefault();
+    sendTurn(false);
+  };
+  input.oninput = () => {
+    input.setCustomValidity(input.value && !input.value.trim() ? "Bitte gib einen Zug ein." : "");
+  };
+  confirm.onclick = () => sendTurn(true);
+  renderPlay();
+  if (state.status === "klaerung") input.value = state.pending_input || "";
+  const latest = response.hidden ? chronicle.lastElementChild : response;
+  latest?.focus();
+}
+
+function archivedStory({title, character, opening}, message) {
+  display(back() + heading(title, "Gespeicherter Prolog") + `
     <article class="panel reading">
       <div class="eyebrow">${escapeText(character.name)}</div>
       ${paragraphs(opening)}
       <details><summary>Charakterbogen ansehen</summary>${facts(character)}</details>
-      <p class="notice">Hier endet die Leseprobe. Im Prototyp kannst du den Einstieg mit einer anderen Figur erleben.</p>
-      <div class="actions"><button class="secondary" data-page="shelf">Zum Bücherregal</button>
-      <button class="primary" data-page="roles">Andere Figur wählen →</button></div>
+      <p class="notice">${escapeText(message)}</p>
     </article>`);
 }
 
@@ -548,7 +724,17 @@ async function route() {
     variants = list;
     if (page === "story") {
       const current = variants.find(item => encodeURIComponent(item.id) === id);
-      if (current) return story(current);
+      if (current) {
+        const path = `variants/${encodeURIComponent(current.id)}/play`;
+        try {
+          const play = await request(path);
+          if (version === routeVersion) story(current, play, path);
+        } catch (error) {
+          if (error.status !== 409) throw error;
+          if (version === routeVersion) archivedStory(current, error.message);
+        }
+        return;
+      }
       return display(back() + heading("Geschichte nicht verfügbar") +
         '<p class="notice">Diese Variante ist auf dem lokalen Server nicht mehr vorhanden.</p>');
     }
